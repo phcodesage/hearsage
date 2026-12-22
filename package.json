@@ -9,10 +9,11 @@
     "check": "tsc -p . && tsc -p functions",
     "test": "vitest run",
     "test:e2e": "node tests/e2e/run.mjs",
+    "test:fast": "node tests/fast/run.mjs",
     "art": "node scripts/draw-hare.mjs && node scripts/make-art.mjs"
   },
   "author": "sage (Rechcel Toledo) <97998537+phcodesage@users.noreply.github.com>",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "dependencies": {
     "@fontsource/dela-gothic-one": "^5.3.1",
     "@huggingface/transformers": "^4.3.2",

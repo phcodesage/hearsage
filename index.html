@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Hearsage: captions for any audio or video, in your browser</title>
-    <meta name="description" content="Drop a video, voice note or podcast and get timed captions you can edit and download. Free to use, and your file never leaves your device. By sage." />
+    <meta name="description" content="Drop a video, voice note or podcast and get timed captions you can edit and download. <!--free-only-->Free to use, and your file never leaves your device.<!--/free-only--><!--fast-->Free on your own device, with nothing uploaded.<!--/fast--> By sage." />
     <meta name="theme-color" content="#A9C29B" />
     <meta name="author" content="sage (Rechcel Toledo)" />
     <meta property="og:title" content="Hearsage" />
@@ -25,6 +25,7 @@
         <nav aria-label="Main">
           <a href="#how">How it works</a>
           <a href="#languages">Languages</a>
+          <!--fast--><a href="#price">Price</a><!--/fast-->
           <a class="donate" href="https://ko-fi.com/phcodesage" target="_blank" rel="noreferrer"><!--cup-->Donate</a>
         </nav>
       </header>
@@ -79,8 +80,10 @@
         <section class="private" data-cc="door closes quietly">
           <h2><span>Your file</span> <span>stays with you.</span></h2>
           <div>
-            <p>Most caption sites send your recording to a server. Hearsage has no server to send it to. The first time you use it, your browser downloads a speech model and keeps it. After that, all the listening happens on your own device.</p>
-            <p>You don’t have to take that on trust. The page tells your browser which sites it may contact, and the only one on the list is the library the speech model comes from.</p>
+            <!--free-only--><p>Most caption sites send your recording to a server. Hearsage has no server to send it to. The first time you use it, your browser downloads a speech model and keeps it. After that, all the listening happens on your own device.</p>
+            <p>You don’t have to take that on trust. The page tells your browser which sites it may contact, and the only one on the list is the library the speech model comes from.</p><!--/free-only-->
+            <!--fast--><p>Most caption sites send your recording to a server. Hearsage’s free listeners don’t. The first time you use one, your browser downloads a speech model and keeps it. After that, all the listening happens on your own device.</p>
+            <p>The Fast pass is the one exception. It listens on our server, so Hearsage tells you and waits for you to press send, every time.</p><!--/fast-->
           </div>
         </section>
 
@@ -91,10 +94,10 @@
           </div>
           <table>
             <caption>Words it got right, out of 100</caption>
-            <thead><tr><th scope="col">Spoken</th><th scope="col">Quick, 81 MB</th><th scope="col">Careful, 253 MB</th></tr></thead>
+            <thead><tr><th scope="col">Spoken</th><th scope="col">Quick, 81 MB</th><th scope="col">Careful, 253 MB</th><!--fast--><th scope="col">Fast, on our server</th><!--/fast--></tr></thead>
             <tbody>
-              <tr><th scope="row">English</th><td style="--v:90"><b>90</b></td><td style="--v:94"><b>94</b></td></tr>
-              <tr><th scope="row">Filipino</th><td style="--v:57"><b>57</b></td><td style="--v:77"><b>77</b></td></tr>
+              <tr><th scope="row">English</th><td style="--v:90"><b>90</b></td><td style="--v:94"><b>94</b></td><!--fast--><td style="--v:95"><b>95</b></td><!--/fast--></tr>
+              <tr><th scope="row">Filipino</th><td style="--v:57"><b>57</b></td><td style="--v:77"><b>77</b></td><!--fast--><td style="--v:90"><b>90</b></td><!--/fast--></tr>
             </tbody>
           </table>
           <p class="note">Measured on 60 read-aloud clips per language from FLEURS, an open speech test set. Noise, crosstalk and fast talk bring these down.</p>
@@ -109,9 +112,9 @@
           </div>
         </section>
 
-        <!-- DRAFT. Not for main: price, wording and checkout are still to be decided, and "better with Filipino" still has to be measured. -->
+        <!--fast-->
         <section class="plans" id="price" data-cc="ears twitch faster">
-          <h2>Free on your device. Faster on ours.</h2>
+          <h2>Free on your device. Faster on our server.</h2>
           <div class="plan">
             <h3>Hearsage</h3>
             <p class="cost"><b>Free</b> no account</p>
@@ -124,21 +127,23 @@
           </div>
           <div class="plan fast">
             <h3>Fast pass</h3>
-            <p class="cost"><b>$7</b> for 30 days, about ₱400</p>
+            <p class="cost"><b>$7</b> for 30 days</p>
             <ul>
-              <li>A bigger listener on a server, better with Filipino and accents</li>
-              <li>Quick on any phone, with nothing big to download</li>
-              <li>20 hours of recordings. Pay once, and it doesn’t renew</li>
+              <li>Better with Filipino: 90 of 100 words right, not 77</li>
+              <li>Quick on any phone, with no speech model to download</li>
+              <li>20 hours of speech. Pay once, and it doesn’t renew</li>
             </ul>
-            <button class="btn sun" disabled>Not on sale yet</button>
+            <button class="btn sun" id="buy">Get a pass</button>
+            <p class="wrong" id="buy-wrong" role="alert"></p>
           </div>
-          <p class="plan-note">With the Fast pass, the sound of your recording goes to the server to be written down, then it’s deleted. The picture never leaves your device. Hearsage asks before it sends anything, and free captions stay on your device either way.</p>
+          <p class="plan-note">With Fast, the sound of your recording goes to our server to be written down, and isn’t kept. The picture stays with you. Hearsage asks before it sends anything. <a href="/fast-pass">About the pass</a></p>
         </section>
+        <!--/fast-->
 
         <section class="open" data-cc="coins clink">
           <div>
             <h2>Free to use</h2>
-            <p>There’s no account and no watermark. If it saved you an evening of typing, a tip keeps it going.</p>
+            <p>The free listeners need no account and leave no watermark. If it saved you an evening of typing, a tip keeps it going.</p>
             <p class="open-links">
               <a class="btn sun" href="https://ko-fi.com/phcodesage" target="_blank" rel="noreferrer"><!--cup-->Donate on Ko-fi</a>
               <a class="btn" href="https://www.buymeacoffee.com/phcodesagep" target="_blank" rel="noreferrer">Buy Me a Coffee</a>

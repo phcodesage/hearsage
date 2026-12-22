@@ -41,8 +41,9 @@ export const giveBack = (db: D1Database, hash: string, ms: number) =>
 export async function addPass(db: D1Database, p: { key: string; paymentId: string | null; endsAt: number | null; at: number }) {
   await db
     .prepare(
-      `INSERT INTO passes (key_hash, payment_id, ends_at, limit_ms, changed_at) VALUES (?1, ?2, ?3, ?4, ?5)
-       ON CONFLICT (key_hash) DO UPDATE SET revoked = 0, ends_at = excluded.ends_at, changed_at = excluded.changed_at
+      `INSERT INTO passes (key_hash, payment_id, ends_at, limit_ms, changed_at, revoked)
+       VALUES (?1, ?2, ?3, ?4, ?5, EXISTS (SELECT 1 FROM stopped_payments WHERE payment_id = ?2 AND at >= ?5))
+       ON CONFLICT (key_hash) DO UPDATE SET revoked = excluded.revoked, ends_at = excluded.ends_at, changed_at = excluded.changed_at
        WHERE excluded.changed_at > passes.changed_at`,
     )
     .bind(await hashKey(p.key), p.paymentId, p.endsAt ?? p.at + PASS_DAYS * 86_400_000, PASS_HOURS * 3_600_000, p.at)
@@ -51,6 +52,9 @@ export async function addPass(db: D1Database, p: { key: string; paymentId: strin
 
 export async function stopPass(db: D1Database, by: { key?: string | null; paymentId?: string | null; at: number }) {
   const hash = by.key ? await hashKey(by.key) : null;
+  if (by.paymentId) {
+    await db.prepare('INSERT INTO stopped_payments (payment_id, at) VALUES (?1, ?2) ON CONFLICT (payment_id) DO UPDATE SET at = max(at, excluded.at)').bind(by.paymentId, by.at).run();
+  }
   await db
     .prepare('UPDATE passes SET revoked = 1, changed_at = ?3 WHERE (key_hash = ?1 OR payment_id = ?2) AND changed_at <= ?3')
     .bind(hash, by.paymentId ?? null, by.at)

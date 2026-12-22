@@ -1,0 +1,17 @@
+{
+  // Runs the built site and its functions on this machine, with a stand-in for the listener and the payment service.
+  "name": "hearsage-test",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "../../dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "hearsage-test", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "../../migrations" }],
+  "vars": {
+    "FAST_PASS": "on",
+    "FAKE": "http://127.0.0.1:4198",
+    "DODO_API": "http://127.0.0.1:4198",
+    "DODO_PRODUCT": "pdt_fastpass",
+    "DODO_API_KEY": "test-only",
+    "DODO_WEBHOOK_SECRET": "whsec_aGVhcnNhZ2UtdGVzdC1zZWNyZXQtMTIzNDU2Nzg5MA=="
+  }
+}

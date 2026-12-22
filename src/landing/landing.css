@@ -106,7 +106,18 @@
 .plan .btn { margin-top: 10px; }
 .plan.fast { background: var(--ink); color: var(--white); }
 .plan.fast .cost b { color: var(--sun); }
-.plan .btn:disabled { border-color: var(--sun); background: none; color: var(--sun); }
+.plan .wrong { color: var(--sun); font-weight: 600; }
+.plan .wrong:empty { display: none; }
+.langs td:nth-child(3) b { color: var(--sun); }
+.arrived { position: fixed; top: 12px; left: 50%; z-index: 30; width: max-content; max-width: min(560px, calc(100vw - 24px)); transform: translateX(-50%); padding: 14px 20px 15px; border-radius: 12px; background: var(--ink); color: var(--white); font-weight: 600; }
+.paper { max-width: 44rem; padding: 40px 24px 96px; margin-inline: auto; }
+.paper h1 { font: 400 clamp(1.9rem, 6vw, 3rem)/1.12 var(--display); }
+.paper h2 { margin-top: 44px; font: 400 1.35rem/1.25 var(--display); }
+.paper p, .paper ul, .paper ol { margin-top: 14px; }
+.paper ul { padding-left: 1.2em; list-style: disc; }
+.paper ol { padding-left: 1.4em; list-style: decimal; }
+.paper li + li { margin-top: 8px; }
+.paper .back { margin-top: 40px; }
 .plan-note { max-width: 44em; margin-top: 24px; }
 
 .open { display: grid; gap: 44px; padding-block: 104px 88px; }
