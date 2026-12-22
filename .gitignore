@@ -1,0 +1,6 @@
+node_modules
+dist
+.models
+test-results
+.DS_Store
+*.local

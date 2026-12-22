@@ -1,0 +1,68 @@
+@import '@fontsource/dela-gothic-one/latin.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
+@import '@fontsource-variable/atkinson-hyperlegible-mono/index.css';
+
+:root {
+  --sage: #a9c29b;
+  --mist: #e3eedb;
+  --leaf: #5e8a55;
+  --fern: #3d5f39;
+  --ink: #0b110d;
+  --soft: #3a4a3d;
+  --sun: #ffe45c;
+  --ember: #f0532d;
+  --white: #fff;
+  --display: 'Dela Gothic One', 'Arial Black', sans-serif;
+  --text: 'Atkinson Hyperlegible Next Variable', Arial, sans-serif;
+  --mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--sage); color: var(--ink); font: 400 1.0625rem/1.55 var(--text); }
+h1, h2, h3, p, ol, ul, figure, fieldset { margin: 0; padding: 0; border: 0; }
+ol, ul { list-style: none; }
+img, video, canvas, svg { display: block; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, select, label { touch-action: manipulation; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 46px; padding: 0.5em 1.15em; border: 2px solid var(--ink); border-radius: 10px; background: var(--ink); color: var(--white); font-weight: 700; line-height: 1.15; text-decoration: none; transition: background 0.15s, color 0.15s; }
+.btn:hover { background: var(--sun); color: var(--ink); }
+.btn.sun { background: var(--sun); color: var(--ink); }
+.btn.sun:hover { background: var(--white); }
+.btn.quiet { background: none; color: var(--ink); }
+.btn.quiet:hover { background: var(--ink); color: var(--white); }
+.btn:disabled { opacity: 0.45; background: var(--ink); color: var(--white); }
+.link { padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.link:hover { background: var(--sun); }
+.cup { width: 1.25em; height: 1.25em; flex: none; }
+
+/* the hare */
+.hare, .ears { overflow: visible; }
+.leaf { fill: var(--leaf); stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; }
+.veins { fill: none; stroke: #bfd9b0; stroke-width: 2.5; stroke-linecap: round; }
+.rib { fill: none; stroke: #ddebd3; stroke-width: 5; stroke-linecap: round; }
+.head { fill: var(--ink); }
+.eye ellipse { fill: var(--sun); }
+.pupil { fill: var(--ink); }
+.nose { fill: var(--ember); }
+.teeth { fill: var(--white); }
+.gap { stroke: var(--ink); stroke-width: 3; }
+.mouth, .whiskers path { fill: none; stroke: var(--white); stroke-width: 5; stroke-linecap: round; }
+.ear-tilt { transform-origin: 0 0; transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+
+#dropping { position: fixed; inset: 0; z-index: 90; display: none; place-items: center; background: rgb(11 17 13 / 0.82); pointer-events: none; }
+#dropping p { padding: 0.25em 0.6em; background: var(--sun); font: 400 clamp(1.6rem, 6vw, 3.4rem)/1.25 var(--display); }
+.dragging #dropping { display: grid; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

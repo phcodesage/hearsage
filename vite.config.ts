@@ -1,0 +1,36 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { slots } from './src/landing/art.ts';
+
+/** Serves the same headers locally that Cloudflare Pages reads from public/_headers. */
+const headers = Object.fromEntries(
+  readFileSync('public/_headers', 'utf8')
+    .split(/\n(?=\/)/)
+    .filter((b) => b.trim().startsWith('/*'))
+    .flatMap((b) => b.split('\n').slice(1))
+    .filter((l) => l.includes(':'))
+    .map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]),
+);
+const { 'Content-Security-Policy': _csp, ...devHeaders } = headers;
+
+// The library asks for ONNX Runtime's GPU build, whose engine file is over the 25 MiB that
+// Cloudflare Pages allows. The plain build is 14 MB and does everything used here.
+const ort = fileURLToPath(new URL('./node_modules/onnxruntime-web/dist/ort.wasm.min.mjs', import.meta.url));
+
+// Share pictures need a full address. Cloudflare Pages provides its own during a build.
+const site = (process.env.SITE_URL ?? process.env.CF_PAGES_URL ?? 'https://hearsage.pages.dev').replace(/\/$/, '');
+
+export default defineConfig({
+  plugins: [
+    react(),
+    { name: 'art', transformIndexHtml: { order: 'pre', handler: (html) => html.replace(/<!--(\w+)-->/g, (all, key) => slots[key] ?? all).replaceAll('%SITE%', site) } },
+  ],
+  resolve: { alias: [{ find: /^onnxruntime-web\/webgpu$/, replacement: ort }] },
+  worker: { format: 'es' },
+  optimizeDeps: { exclude: ['@huggingface/transformers', 'onnxruntime-web'] },
+  build: { target: 'es2022', assetsInlineLimit: 2048, chunkSizeWarningLimit: 1500 },
+  server: { headers: devHeaders },
+  preview: { headers },
+});

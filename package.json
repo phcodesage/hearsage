@@ -1,0 +1,46 @@
+{
+  "name": "hearsage",
+  "version": "1.0.0",
+  "description": "Captions for any audio or video, written on your own device.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "tsc -p .",
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "art": "node scripts/draw-hare.mjs && node scripts/make-art.mjs"
+  },
+  "author": "sage (Rechcel Toledo) <97998537+phcodesage@users.noreply.github.com>",
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource/dela-gothic-one": "^5.3.1",
+    "@huggingface/transformers": "^4.3.2",
+    "mediabunny": "^1.66.8",
+    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-mono": "^5.3.1",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/phcodesage/hearsage.git"
+  },
+  "homepage": "https://hearsage.pages.dev",
+  "engines": {
+    "node": ">=22.12"
+  }
+}

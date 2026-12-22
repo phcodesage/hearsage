@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Hearsage: captions for any audio or video, in your browser</title>
+    <meta name="description" content="Drop a video, voice note or podcast and get timed captions you can edit and download. Free, open source, and your file never leaves your device. By sage." />
+    <meta name="theme-color" content="#A9C29B" />
+    <meta name="author" content="sage (Rechcel Toledo)" />
+    <meta property="og:title" content="Hearsage" />
+    <meta property="og:description" content="Drop a recording. Read every word. Captions for any audio or video, written on your own device." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="%SITE%/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <div id="landing">
+      <a class="skip" href="#drop">Skip to the file picker</a>
+      <header class="top">
+        <a class="brand" href="#top" aria-label="Hearsage by sage"><span class="brand-hare"><!--hare--></span><b>Hearsage</b><span>by sage</span></a>
+        <nav aria-label="Main">
+          <a href="#how">How it works</a>
+          <a href="#languages">Languages</a>
+          <a href="https://github.com/phcodesage/hearsage" rel="noreferrer">GitHub</a>
+          <a class="donate" href="https://ko-fi.com/phcodesage" target="_blank" rel="noreferrer"><!--cup-->Donate</a>
+        </nav>
+      </header>
+
+      <main id="top">
+        <section class="hero" data-cc="ears go up">
+          <div class="hero-text">
+            <h1><span>Drop a recording.</span> <span>Read every word.</span></h1>
+            <p>Hearsage writes timed captions for your audio and video. Fix a word, nudge the timing, then download the file or put the captions on the picture.</p>
+          </div>
+
+          <div class="den" id="drop">
+            <!--ears-->
+            <label class="head">
+              <input type="file" id="file" accept="audio/*,video/*,.mkv,.opus,.m4a,.flac" />
+              <!--face-->
+              <span class="ask"><b>Choose a file</b><span class="or">or drop it anywhere on this page</span></span>
+            </label>
+            <p class="under">
+              <button type="button" id="try">Try it on a 20-second clip</button>
+              <span>No account. Nothing is uploaded.</span>
+            </p>
+          </div>
+        </section>
+
+        <section class="show" data-cc="hare clears throat">
+          <div class="show-text">
+            <h2>Captions that look like something</h2>
+            <p>Pick a look and see it on your own video before you save. Hearsage wrote these captions from the clip. One line was fixed by hand, because it heard “hair from here sage”.</p>
+            <div class="show-looks" role="group" aria-label="Caption look" id="show-looks"></div>
+          </div>
+          <div class="show-stage" id="show-stage">
+            <video src="/sample/hello-from-hearsage.mp4" poster="/sample/poster.webp" playsinline preload="metadata" width="1280" height="720" aria-label="A cartoon hare with sage-leaf ears introduces Hearsage"></video>
+            <canvas aria-hidden="true"></canvas>
+            <button type="button" class="show-play" aria-label="Play the clip with sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
+          </div>
+        </section>
+
+        <section class="how" id="how" data-cc="file lands softly">
+          <h2>How it works</h2>
+          <ol class="srt">
+            <li><p class="mono">00:00 <i>--&gt;</i> 00:05</p><h3>You drop a file</h3><p>A phone video, a voice note, a lecture, a podcast. MP4, MOV, WebM, MKV, MP3, M4A, WAV, OGG, Opus, FLAC and AAC all open.</p></li>
+            <li><p class="mono">00:05 <i>--&gt;</i> later</p><h3>The hare listens</h3><p>It skips the silence, writes down the speech and times every word. Captions appear as it goes, so you can read along or stop early and keep what’s there.</p></li>
+            <li><p class="mono">later <i>--&gt;</i> soon</p><h3>You fix what it misheard</h3><p>Click a caption to change it. Press Enter to split, Backspace at the start to join, and drag the edges on the sound to retime. Undo goes all the way back.</p></li>
+            <li><p class="mono">soon <i>--&gt;</i> done</p><h3>You take it with you</h3><p>SRT for YouTube, Facebook and CapCut. VTT for websites. ASS, plain text or JSON if you need them. Or a copy of the video with the captions already on it.</p></li>
+          </ol>
+          <figure class="shot">
+            <picture><source media="(max-width: 700px)" srcset="/shots/editor-phone.webp" width="780" height="1688" /><img src="/shots/editor.webp" width="1440" height="900" loading="lazy" alt="The Hearsage editor: the clip with its captions on the left, the list of captions with their times on the right, and the sound along the bottom" /></picture>
+          </figure>
+        </section>
+
+        <section class="private" data-cc="door closes quietly">
+          <h2><span>Your file</span> <span>stays with you.</span></h2>
+          <div>
+            <p>Most caption sites send your recording to a server. Hearsage has no server to send it to. The first time you use it, your browser downloads a speech model and keeps it. After that, all the listening happens on your own device.</p>
+            <p>You don’t have to take that on trust. The page tells your browser which sites it may contact, and the only one on the list is the library the speech model comes from.</p>
+          </div>
+        </section>
+
+        <section class="langs" id="languages" data-cc="chatting in two languages">
+          <div class="langs-text">
+            <h2>How well it hears</h2>
+            <p>English needs a quick read-through, Filipino a proper one. Names go wrong in any language. It knows about 100 languages, but these two are the ones measured here.</p>
+          </div>
+          <table>
+            <caption>Words it got right, out of 100</caption>
+            <thead><tr><th scope="col">Spoken</th><th scope="col">Quick, 81 MB</th><th scope="col">Careful, 253 MB</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">English</th><td style="--v:90"><b>90</b></td><td style="--v:94"><b>94</b></td></tr>
+              <tr><th scope="row">Filipino</th><td style="--v:57"><b>57</b></td><td style="--v:77"><b>77</b></td></tr>
+            </tbody>
+          </table>
+          <p class="note">Measured on 60 read-aloud clips per language from FLEURS, an open speech test set. Noise, crosstalk and fast talk bring these down.</p>
+          <div class="limits">
+            <h3>What it can’t do yet</h3>
+            <ul>
+              <li>Tell speakers apart. Captions don’t say who is talking.</li>
+              <li>Follow singing well. It will try if you ask it to.</li>
+              <li>Go fast on a phone. Use the Quick listener there, and keep the screen on.</li>
+              <li>Open AVI, WMV or DRM-locked files. Convert those to MP4 first.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="open" data-cc="coins clink">
+          <div>
+            <h2>Free, and open</h2>
+            <p>There’s no paid plan and no watermark. The code is on GitHub under the MIT licence, so you can read it, change it or run your own copy. If it saved you an evening of typing, a tip keeps it going.</p>
+            <p class="open-links">
+              <a class="btn sun" href="https://ko-fi.com/phcodesage" target="_blank" rel="noreferrer"><!--cup-->Donate on Ko-fi</a>
+              <a class="btn" href="https://www.buymeacoffee.com/phcodesagep" target="_blank" rel="noreferrer">Buy Me a Coffee</a>
+              <a class="btn" href="https://github.com/phcodesage/hearsage" rel="noreferrer">Read the code</a>
+            </p>
+          </div>
+          <p class="sage">Made by <a href="https://phcodesage.github.io/">sage</a>, also known as Rechcel Toledo, a developer in Davao City. Need something like this built? <a href="https://phcodesage.github.io/#contact">Say hello</a>.</p>
+        </section>
+      </main>
+
+      <footer>
+        <p>Speech model: Whisper by OpenAI, converted for browsers by the ONNX Community. Speech finder: Silero VAD. The hare’s voice: Kokoro.</p>
+        <p><button type="button" class="link" id="forget">Delete the speech model and saved captions from this browser</button> <span role="status" id="forgot"></span></p>
+      </footer>
+
+      <div class="cc" id="cc"><span id="cc-text" aria-hidden="true">[ears go up]</span><button type="button" id="cc-toggle" aria-pressed="true" aria-label="Captions for this page">CC</button></div>
+    </div>
+    <div id="studio" hidden></div>
+    <div id="dropping" aria-hidden="true"><p>Let go to caption it</p></div>
+    <noscript><p style="padding:24px">Hearsage listens inside your browser, so it needs JavaScript switched on.</p></noscript>
+  </body>
+</html>
