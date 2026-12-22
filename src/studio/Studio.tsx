@@ -75,6 +75,7 @@ export function Studio({ file, instant, onLeave, onFile }: {
 
   /* ------------------------------------------------------- listening */
 
+  const pass = useRef<string | undefined>(undefined);
   const start = (listenAnyway = false) => {
     words.current = [];
     history.reset([]);
@@ -83,7 +84,7 @@ export function Studio({ file, instant, onLeave, onFile }: {
     setProgress({ step: 'open', done: 0, loaded: 0, total: 1, ready: false });
     setPhase('listening');
     let total = 0;
-    stop.current = listen({ file, ...choice, listenAnyway }, (m) => {
+    stop.current = listen({ file, ...choice, pass: choice.model === 'fast' ? pass.current : undefined, listenAnyway }, (m) => {
       switch (m.type) {
         case 'decode':
           return setProgress((p) => ({ ...p, step: 'open', done: m.done }));
@@ -109,6 +110,12 @@ export function Studio({ file, instant, onLeave, onFile }: {
           return setPhase(words.current.length ? 'editing' : 'silent');
         case 'fail':
           console.error(m.detail);
+          if (words.current.length) {
+            // Whatever it wrote before stopping is still worth keeping.
+            setPartial('');
+            setPhase('editing');
+            return say(`${failText[m.code].title}. The captions so far are here.`);
+          }
           setFail(m.code);
           return setPhase('failed');
       }
@@ -297,7 +304,7 @@ export function Studio({ file, instant, onLeave, onFile }: {
 
       {phase === 'setup' && (
         <main className="center">
-          <Setup file={file} choice={choice} onChoice={setChoice} onStart={() => start()} saved={saved}
+          <Setup file={file} choice={choice} onChoice={setChoice} onStart={(key) => { pass.current = key; start(); }} saved={saved}
             onResume={resume} onOther={onLeave} />
         </main>
       )}

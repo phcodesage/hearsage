@@ -9,3 +9,6 @@ CREATE TABLE passes (
   changed_at INTEGER NOT NULL           -- time of the last payment event applied, so late ones can't undo newer ones
 );
 CREATE INDEX passes_payment ON passes (payment_id);
+
+-- Refunded or withdrawn payments. Events can arrive in any order, so a refund may come before its sale.
+CREATE TABLE stopped_payments (payment_id TEXT PRIMARY KEY, at INTEGER NOT NULL);

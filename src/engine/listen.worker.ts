@@ -6,6 +6,7 @@ import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import wasmLoaderUrl from 'onnxruntime-web/ort-wasm-simd-threaded.mjs?url';
 import { tidyWords, type Word } from './cues';
 import { MODELS, RATE, type FailCode, type FromWorker, type ModelId, type RunRequest, type ToWorker } from './protocol';
+import { listenThere, RemoteError } from './remote';
 import { packSpans, Resampler, spansFrom, Tape, unpack, type Span } from './sound';
 
 const post = (m: FromWorker, move: Transferable[] = []) => (self as unknown as Worker).postMessage(m, move);
@@ -175,7 +176,7 @@ function stuck(words: { text: string }[]): boolean {
   return seen.size < (words.length - 2) * 0.45;
 }
 
-async function write(l: Listener, tape: Tape, pack: Span[], language: string, toEnglish: boolean): Promise<Word[]> {
+function gather(tape: Tape, pack: Span[]): Float32Array {
   const parts = pack.map((s) => tape.slice(s.from, s.to));
   const samples = new Float32Array(parts.reduce((a, p) => a + p.length, 0));
   let at = 0;
@@ -183,7 +184,19 @@ async function write(l: Listener, tape: Tape, pack: Span[], language: string, to
     samples.set(p, at);
     at += p.length;
   }
-  const seconds = samples.length / RATE;
+  return samples;
+}
+
+/** Tidies what a listener heard and puts it back at its place in the recording. */
+function place(heard: Word[], pack: Span[], seconds: number): Word[] {
+  return tidyWords(heard.filter((w) => !/^\s*[[(♪].*[\])♪]\s*$/.test(w.t)), seconds).map((w) => {
+    const s = unpack(pack, w.s);
+    return { t: w.t, s, e: Math.max(s + 0.02, unpack(pack, w.e, true)) };
+  });
+}
+
+async function write(l: Listener, tape: Tape, pack: Span[], language: string, toEnglish: boolean): Promise<Word[]> {
+  const samples = gather(tape, pack);
   const ask = async (extra: object) => {
     let text = '';
     const streamer = new WhisperTextStreamer(l.tokenizer, {
@@ -195,18 +208,45 @@ async function write(l: Listener, tape: Tape, pack: Span[], language: string, to
   };
   let chunks = await ask({});
   if (stuck(chunks)) chunks = await ask({ no_repeat_ngram_size: 3, repetition_penalty: 1.15 });
-  const words = chunks
-    .filter((c) => !/^\s*[[(♪].*[\])♪]\s*$/.test(c.text))
-    .map((c) => ({ t: c.text, s: c.timestamp[0], e: c.timestamp[1] ?? c.timestamp[0] + 0.3 }));
-  return tidyWords(words, seconds).map((w) => {
-    const s = unpack(pack, w.s);
-    return { t: w.t, s, e: Math.max(s + 0.02, unpack(pack, w.e, true)) };
-  });
+  const words = chunks.map((c) => ({ t: c.text, s: c.timestamp[0], e: c.timestamp[1] ?? c.timestamp[0] + 0.3 }));
+  return place(words, pack, samples.length / RATE);
+}
+
+/** Has the server write the packs down, a few at once, and posts them in order. */
+async function writeThere(tape: Tape, packs: Span[][], job: RunRequest, speech: number) {
+  const AT_ONCE = 3;
+  let { language } = job;
+  const ask = (pack: Span[]) => listenThere(gather(tape, pack), job.pass ?? '', language, job.toEnglish);
+  let heard = 0;
+  const tell = (pack: Span[], words: Word[]) => {
+    const seconds = pack.reduce((a, s) => a + s.to - s.from, 0);
+    heard += seconds;
+    post({ type: 'words', words: place(words, pack, seconds), done: heard / speech });
+  };
+  // The first pack settles the language, so the rest can't each guess differently.
+  const first = await ask(packs[0]);
+  if (language === 'auto' && first.language) {
+    language = first.language;
+    post({ type: 'language', code: language, sure: 1 });
+  }
+  tell(packs[0], first.words);
+  const waiting = new Map<number, Promise<{ words: Word[] }>>();
+  for (let i = 1; i < packs.length; i++) {
+    for (let j = i; j < Math.min(packs.length, i + AT_ONCE); j++) {
+      if (waiting.has(j)) continue;
+      const reply = ask(packs[j]);
+      reply.catch(() => {}); // reported when its turn comes
+      waiting.set(j, reply);
+    }
+    tell(packs[i], (await waiting.get(i)!).words);
+    waiting.delete(i);
+  }
 }
 
 async function run(job: RunRequest) {
-  const model = loadModel(job.model);
-  model.catch(() => {});
+  const model = job.model === 'fast' ? null : loadModel(job.model);
+  model?.catch(() => {});
+  if (!model) post({ type: 'model', loaded: 0, total: 0, ready: true });
   const tape = await readSound(job.file);
   const peaks = tape.peaks();
   post({ type: 'sound', peaks, duration: tape.seconds }, [peaks.buffer]);
@@ -217,10 +257,15 @@ async function run(job: RunRequest) {
   const speech = spans.reduce((a, s) => a + s.to - s.from, 0);
   if (speech < 0.3) return post({ type: 'done', speech: 0 });
 
+  const packs = packSpans(spans);
+  if (!model) {
+    await writeThere(tape, packs, job, speech);
+    return post({ type: 'done', speech });
+  }
+
   const listener = await model.catch((e) => {
     throw new Fail(navigator.onLine === false || /fetch|network|load/i.test(String(e)) ? 'offline' : 'crashed', String(e));
   });
-  const packs = packSpans(spans);
 
   let language = job.language;
   if (language === 'auto') {
@@ -250,6 +295,7 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
   run(m).catch((err) => {
     console.error(err);
     const memory = /memory|allocation|Array buffer/i.test(String(err));
-    post({ type: 'fail', code: err instanceof Fail ? err.code : memory ? 'too-big' : 'crashed', detail: String(err?.message ?? err) });
+    const far = err instanceof RemoteError && ({ busy: 'server-busy', offline: 'server-far', used: 'pass-used', ended: 'pass-ended', stopped: 'pass-stopped', unknown: 'pass-unknown' } as const)[err.why];
+    post({ type: 'fail', code: err instanceof Fail ? err.code : far || (memory ? 'too-big' : 'crashed'), detail: String(err?.message ?? err) });
   });
 };

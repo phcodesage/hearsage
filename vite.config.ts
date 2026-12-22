@@ -22,15 +22,21 @@ const ort = fileURLToPath(new URL('./node_modules/onnxruntime-web/dist/ort.wasm.
 // Share pictures need a full address. Cloudflare Pages provides its own during a build.
 const site = (process.env.SITE_URL ?? process.env.CF_PAGES_URL ?? 'https://hearsage.pages.dev').replace(/\/$/, '');
 
+// The Fast pass stays out of every build that doesn't ask for it, so the live site can't show it early.
+// The fast-pass branch asks, which gives it a test copy of its own on Cloudflare Pages.
+const fast = (process.env.VITE_FAST_PASS ??= process.env.CF_PAGES_BRANCH === 'fast-pass' ? 'on' : 'off') === 'on';
+const cut = (html: string, name: string) => html.replace(new RegExp(`<!--${name}-->[\\s\\S]*?<!--/${name}-->\\n?`, 'g'), '');
+const only = (html: string) => cut(html, fast ? 'free-only' : 'fast').replace(/<!--\/?(fast|free-only)-->/g, '');
+
 export default defineConfig({
   plugins: [
     react(),
-    { name: 'art', transformIndexHtml: { order: 'pre', handler: (html) => html.replace(/<!--(\w+)-->/g, (all, key) => slots[key] ?? all).replaceAll('%SITE%', site) } },
+    { name: 'art', transformIndexHtml: { order: 'pre', handler: (html) => only(html).replace(/<!--(\w+)-->/g, (all, key) => slots[key] ?? all).replaceAll('%SITE%', site) } },
   ],
   resolve: { alias: [{ find: /^onnxruntime-web\/webgpu$/, replacement: ort }] },
   worker: { format: 'es' },
   optimizeDeps: { exclude: ['@huggingface/transformers', 'onnxruntime-web'] },
-  build: { target: 'es2022', assetsInlineLimit: 2048, chunkSizeWarningLimit: 1500 },
+  build: { rolldownOptions: { input: ['index.html', ...(fast ? ['fast-pass.html'] : [])] }, target: 'es2022', assetsInlineLimit: 2048, chunkSizeWarningLimit: 1500 },
   server: { headers: devHeaders },
   preview: { headers },
 });
