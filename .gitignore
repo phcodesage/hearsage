@@ -4,5 +4,3 @@ dist
 test-results
 .DS_Store
 *.local
-tests/fast/build
-.wrangler

@@ -36,17 +36,6 @@
 .listeners small.mono { margin-top: 6px; font-size: 0.95rem; }
 .listeners input:checked + span { background: var(--ink); color: var(--white); }
 .listeners input:checked + span b { color: var(--sun); }
-.listeners .on-server { grid-column: 1 / -1; }
-.pass { display: grid; gap: 14px; margin-top: 14px; padding: 18px 18px 20px; border-radius: 12px; background: #cbdcc0; }
-.pass .btn.sun { justify-self: start; }
-.pass form { display: grid; gap: 6px; }
-.pass form label { font-weight: 600; }
-.pass form div { display: flex; gap: 8px; }
-.pass input { flex: 1; min-width: 0; min-height: 46px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 10px; background: var(--white); font-size: 1rem; }
-.pass input:focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; }
-.pass-left { font-size: 0.98rem; }
-.wrong:empty { display: none; }
-.wrong { padding-left: 12px; border-left: 4px solid var(--ember); font-weight: 600; }
 .setup input:focus-visible + span { outline: 3px solid var(--ember); outline-offset: 3px; }
 .go { min-height: 58px; font: 400 1.2rem/1.2 var(--display); }
 .go + .fine { margin-top: -16px; }

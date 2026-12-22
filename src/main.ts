@@ -6,7 +6,6 @@ import { CAPTION_FONT, drawCaption } from './engine/draw';
 import { LOOKS } from './engine/look';
 import sample from './landing/sample-cues.json';
 import type { Choice } from './studio/Setup';
-import { arriveFromCheckout, buyPass, FAST } from './studio/pass';
 import { clearSaved } from './studio/saved';
 
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -159,33 +158,10 @@ clip.addEventListener('ended', () => ((clip.currentTime = 0), paint()));
 new ResizeObserver(paint).observe(board);
 void document.fonts.load(`800 40px ${CAPTION_FONT}`).then(paint);
 
-/* --------------------------------------------------------------- the Fast pass */
-
-if (FAST) {
-  const note = document.createElement('p');
-  note.className = 'arrived';
-  note.setAttribute('role', 'status');
-  note.hidden = true;
-  document.body.append(note);
-  for (const act of ['click', 'change', 'drop']) addEventListener(act, () => (note.hidden = true));
-  void arriveFromCheckout((text) => {
-    note.textContent = text;
-    note.hidden = false;
-  });
-  const buy = $<HTMLButtonElement>('#buy');
-  buy.addEventListener('click', async () => {
-    buy.disabled = true;
-    $('#buy-wrong').textContent = '';
-    await buyPass();
-    buy.disabled = false;
-    $('#buy-wrong').textContent = 'The checkout didn’t open. Try again in a moment.';
-  });
-}
-
 /* ------------------------------------------------------------------ footer */
 
 $('#forget').addEventListener('click', async () => {
   await forgetModels();
   clearSaved();
-  $('#forgot').textContent = 'Done. The speech model and saved captions are gone from this browser.';
+  $('#forgot').textContent = 'Done. Nothing from Hearsage is stored here now.';
 });

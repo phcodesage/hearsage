@@ -93,12 +93,6 @@ export const failText: Record<FailCode, { title: string; fix: string }> = {
   offline: { title: 'The speech model didn’t download', fix: 'Check your connection and try again. It picks up any files it already saved.' },
   'too-big': { title: 'This device ran out of memory', fix: 'Close other tabs, switch to the Quick listener, or cut the recording into shorter parts.' },
   crashed: { title: 'The listener stopped partway', fix: 'Try again. If it stops at the same point, switch to the Quick listener.' },
-  'server-busy': { title: 'The server is too busy right now', fix: 'Nothing was taken off your pass for the part it missed. Try again in a few minutes, or use Careful, which listens on this device.' },
-  'server-far': { title: 'The connection dropped', fix: 'Check your connection and try again, or use Careful, which listens on this device.' },
-  'pass-used': { title: 'Your Fast pass has no hours left', fix: 'Get another pass, or use Careful, which is free and listens on this device.' },
-  'pass-ended': { title: 'Your Fast pass has ended', fix: 'Get another pass, or use Careful, which is free and listens on this device.' },
-  'pass-stopped': { title: 'This Fast pass was switched off', fix: 'That happens when a payment is refunded. If it wasn’t, say hello from the page about the Fast pass.' },
-  'pass-unknown': { title: 'That pass key doesn’t work', fix: 'Copy it again from the email you got when you bought it, with no spaces.' },
 };
 
 export type { Word };

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cueAt, groupWords, mergeCues, retime, SHAPES, splitCue, wrap, type Word } from '../src/engine/cues';
 import { clock, parseCaptions, parseClock, render, stamp } from '../src/engine/formats';
 import { LOOKS } from '../src/engine/look';
-import { packSpans, Resampler, skipped, spansFrom, unpack } from '../src/engine/sound';
+import { packSpans, Resampler, spansFrom, unpack } from '../src/engine/sound';
 
 const say = (text: string, start = 0, each = 0.3): Word[] =>
   text.split(' ').map((t, i) => ({ t: ` ${t}`, s: start + i * each, e: start + i * each + each * 0.9 }));
@@ -124,17 +124,5 @@ describe('sound', () => {
     expect(unpack(pack, 1)).toBe(3);
     expect(unpack(pack, 2.5)).toBe(10.5);
     expect(unpack(pack, 2, true)).toBe(4);
-  });
-});
-
-describe('skipped speech', () => {
-  const words = [{ s: 0.2, e: 1 }, { s: 1.1, e: 3 }, { s: 8, e: 9 }];
-  it('finds the holes at the start, inside and at the end', () => {
-    expect(skipped(words, 20)).toEqual([{ from: 3, to: 8 }, { from: 9, to: 20 }]);
-    expect(skipped([{ s: 5, e: 6 }], 7)).toEqual([{ from: 0, to: 5 }]);
-  });
-  it('leaves short pauses alone and takes a silent answer whole', () => {
-    expect(skipped([{ s: 1.5, e: 3 }, { s: 4.5, e: 6 }], 7.5)).toEqual([]);
-    expect(skipped([], 12)).toEqual([{ from: 0, to: 12 }]);
   });
 });

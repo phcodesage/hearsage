@@ -17,9 +17,6 @@ jobs:
       - name: Try the built site in Chrome, with the real speech model
         run: npm run test:e2e
         env: { CHROME_PATH: /usr/bin/google-chrome }
-      - name: Try the Fast pass, with stand-ins for the listener and the payment service
-        run: VITE_FAST_PASS=on npm run build && npm run test:fast
-        env: { CHROME_PATH: /usr/bin/google-chrome }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshots, path: test-results/*.png }

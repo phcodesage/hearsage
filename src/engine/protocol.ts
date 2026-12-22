@@ -1,8 +1,6 @@
 import type { Word } from './cues';
 
 export type ModelId = 'quick' | 'careful';
-/** 'fast' listens on the Fast pass server. The others listen on this device. */
-export type ListenerId = ModelId | 'fast';
 
 export const MODELS: Record<ModelId, { repo: string; revision: string; bytes: number; name: string; blurb: string }> = {
   quick: {
@@ -24,9 +22,7 @@ export const MODELS: Record<ModelId, { repo: string; revision: string; bytes: nu
 export type RunRequest = {
   type: 'run';
   file: File;
-  model: ListenerId;
-  /** The pass key. Needed for 'fast', and unused otherwise. */
-  pass?: string;
+  model: ModelId;
   /** Whisper language code, or 'auto'. */
   language: string;
   /** Write the captions in English whatever is spoken. */
@@ -37,7 +33,7 @@ export type RunRequest = {
 
 export type ToWorker = RunRequest | { type: 'pcm'; samples: Float32Array | null; rate: number };
 
-export type FailCode = 'no-audio' | 'cant-read' | 'offline' | 'too-big' | 'crashed' | 'server-busy' | 'server-far' | 'pass-used' | 'pass-ended' | 'pass-stopped' | 'pass-unknown';
+export type FailCode = 'no-audio' | 'cant-read' | 'offline' | 'too-big' | 'crashed';
 
 export type FromWorker =
   | { type: 'decode'; done: number }
