@@ -109,7 +109,7 @@ await check('video: listens, captions, edits, downloads', async () => {
   await page.click('[aria-label=Redo]');
   assert.equal((await texts(page)).length, count);
 
-  await page.click('.bar >> text=Get captions');
+  await page.click('[aria-label="Get captions"]');
   const srt = readFileSync(await download(page, () => page.click('.formats button:has-text(".srt")')), 'utf8');
   assert.match(srt, /^1\n00:00:0\d,\d{3} --> 00:00:0\d,\d{3}\nHi! I’m the hare from\s+Hearsage\.\n\n2\n/);
   for (const [ext, start] of [['vtt', /^WEBVTT/], ['ass', /^\[Script Info\]/], ['txt', /^Hi! I’m the hare/], ['json', /^\{/]]) {
@@ -217,7 +217,7 @@ await check('phone: whole trip', async () => {
   await p.tap('.play');
   await p.locator('.cue textarea').nth(1).tap();
   await p.tap('.cue[data-index="1"] >> text=Join next');
-  await p.tap('.bar >> text=Get captions');
+  await p.tap('[aria-label="Get captions"]');
   await p.waitForTimeout(300);
   await p.screenshot({ path: `${OUT}/phone-export.png` });
   assert.match(readFileSync(await download(p, () => p.tap('.formats button:has-text(".srt")')), 'utf8'), /^1\n00:00/);

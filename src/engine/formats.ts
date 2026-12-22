@@ -1,5 +1,6 @@
 import { cueId, wrap, type Cue, type Word } from './cues';
 import { type Look } from './look';
+import { paragraphsFrom } from './transcript';
 
 const pad = (n: number, w = 2) => String(n).padStart(w, '0');
 
@@ -80,15 +81,8 @@ export function render(
       return ['WEBVTT\n', ...list.map((c) => `${stamp(c.start, '.')} --> ${stamp(c.end, '.')}\n${escapeVtt(wrap(c.text, opts.line))}\n`)].join('\n');
     case 'ass':
       return toAss(cues, opts.line, opts.look, opts.size ?? { w: 1920, h: 1080 });
-    case 'txt': {
-      // A longer silence starts a new paragraph.
-      let out = '';
-      list.forEach((c, i) => {
-        const gap = i ? c.start - list[i - 1].end : 0;
-        out += (i ? (gap > 1.5 ? '\n\n' : ' ') : '') + c.text.replace(/\s+/g, ' ').trim();
-      });
-      return `${out}\n`;
-    }
+    case 'txt':
+      return `${paragraphsFrom(cues).map((p) => p.text).join('\n\n')}\n`;
     case 'json': {
       const r = (n: number) => Math.round(n * 1000) / 1000;
       return `${JSON.stringify(
