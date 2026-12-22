@@ -9,6 +9,7 @@
     "check": "tsc -p .",
     "test": "vitest run",
     "test:e2e": "node tests/e2e/run.mjs",
+    "test:transcript": "node tests/e2e/transcript.mjs",
     "art": "node scripts/draw-hare.mjs && node scripts/make-art.mjs"
   },
   "author": "sage (Rechcel Toledo) <97998537+phcodesage@users.noreply.github.com>",

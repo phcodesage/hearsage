@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A shared transcript · Hearsage</title>
+    <meta name="description" content="A transcript made with Hearsage. The words are inside the link and were never uploaded." />
+    <meta name="robots" content="noindex" />
+    <meta property="og:title" content="A shared transcript" />
+    <meta property="og:description" content="Made with Hearsage. The words are inside the link and were never uploaded." />
+    <meta property="og:image" content="%SITE%/og.png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#a9c29b" />
+    <script type="module" src="/src/read.ts"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/" aria-label="Hearsage by sage"><span class="brand-hare"><!--hare--></span><b>Hearsage</b><span>by sage</span></a>
+    </header>
+    <main class="reader" id="reader" hidden>
+      <h1 id="title"></h1>
+      <div class="reader-tools">
+        <button class="btn" type="button" id="word">Download for Word</button>
+        <button class="btn" type="button" id="text">Download as text</button>
+        <button class="btn quiet" type="button" id="print-it">Print or PDF</button>
+        <button class="btn quiet" type="button" id="copy">Copy text</button>
+        <label class="check"><input type="checkbox" id="times" />Show times</label>
+      </div>
+      <p class="fine" id="note" role="status"></p>
+      <article id="words"></article>
+      <p class="fine">Someone sent you this. The words are inside the link itself, so Hearsage doesn’t have a copy and hasn’t checked them. A computer wrote down the speech, and some of it may be wrong.</p>
+      <p><a class="btn sun" href="/">Caption your own recording</a></p>
+    </main>
+    <main class="reader" id="broken" hidden>
+      <h1>This link is cut short</h1>
+      <p>The transcript travels inside the link, and part of it is missing. Some chat apps cut long links. Ask for it again as a file, or have it sent by email.</p>
+      <p><a class="btn" href="/">Go to Hearsage</a></p>
+    </main>
+    <noscript><p style="padding:24px">The transcript is packed inside the link, so this page needs JavaScript to open it.</p></noscript>
+  </body>
+</html>

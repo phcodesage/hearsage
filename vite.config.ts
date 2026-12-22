@@ -30,7 +30,7 @@ export default defineConfig({
   resolve: { alias: [{ find: /^onnxruntime-web\/webgpu$/, replacement: ort }] },
   worker: { format: 'es' },
   optimizeDeps: { exclude: ['@huggingface/transformers', 'onnxruntime-web'] },
-  build: { target: 'es2022', assetsInlineLimit: 2048, chunkSizeWarningLimit: 1500 },
+  build: { rolldownOptions: { input: ['index.html', 'read.html'] }, target: 'es2022', assetsInlineLimit: 2048, chunkSizeWarningLimit: 1500 },
   server: { headers: devHeaders },
   preview: { headers },
 });

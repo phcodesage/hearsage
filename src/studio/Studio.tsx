@@ -12,6 +12,7 @@ import { load, save, type Saved } from './saved';
 import { Setup, type Choice } from './Setup';
 import { Stage } from './Stage';
 import { Timeline } from './Timeline';
+import { Transcript } from './Transcript';
 import { useHistory } from './useHistory';
 import './studio.css';
 
@@ -42,7 +43,7 @@ export function Studio({ file, instant, onLeave, onFile }: {
   const [active, setActive] = useState(-1);
   const [shape, setShape] = useState<ShapeId>('standard');
   const [look, setLook] = useState<Look>(LOOKS[0]);
-  const [exporting, setExporting] = useState(false);
+  const [panel, setPanel] = useState<'captions' | 'transcript' | null>(null);
   const [toast, setToast] = useState<{ text: string; undo?: boolean } | null>(null);
   const history = useHistory();
   const { cues } = history;
@@ -290,7 +291,8 @@ export function Studio({ file, instant, onLeave, onFile }: {
           <div className="bar-tools">
             <button onClick={history.undo} disabled={!history.canUndo} aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 4 11l5 5M4 11h10a6 6 0 0 1 0 12h-3" transform="translate(0 -3)" /></svg></button>
             <button onClick={history.redo} disabled={!history.canRedo} aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6 5 5-5 5M20 11H10a6 6 0 0 0 0 12h3" transform="translate(0 -3)" /></svg></button>
-            <button className="btn" disabled={!cues.length} onClick={() => setExporting(true)}>Get captions</button>
+            <button className="btn quiet" disabled={!cues.length} onClick={() => setPanel('transcript')}>Transcript</button>
+            <button className="btn" disabled={!cues.length} onClick={() => setPanel('captions')} aria-label="Get captions"><span className="wide">Get</span><span className="cap">captions</span></button>
           </div>
         )}
       </header>
@@ -388,10 +390,11 @@ export function Studio({ file, instant, onLeave, onFile }: {
       {toast && (
         <div className="toast" role="status">{toast.text}{toast.undo && <button onClick={() => { history.undo(); setToast(null); }}>Undo</button>}</div>
       )}
-      {exporting && (
+      {panel === 'captions' && (
         <Export file={file} cues={cues} look={look} line={line} language={language} isVideo={kind === 'video'}
-          size={media.current?.videoWidth ? { w: media.current.videoWidth, h: media.current.videoHeight } : undefined} onClose={() => setExporting(false)} />
+          size={media.current?.videoWidth ? { w: media.current.videoWidth, h: media.current.videoHeight } : undefined} onClose={() => setPanel((p) => (p === 'captions' ? null : p))} onTranscript={() => setPanel('transcript')} />
       )}
+      {panel === 'transcript' && <Transcript name={file.name.replace(/\.[^.]+$/, '') || 'Transcript'} cues={cues} language={language} onClose={() => setPanel(null)} />}
     </div>
   );
 }

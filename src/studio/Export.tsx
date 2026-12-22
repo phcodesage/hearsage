@@ -3,18 +3,9 @@ import { burn, canBurn } from '../engine/burn';
 import type { Cue } from '../engine/cues';
 import { FORMATS, render, type Format } from '../engine/formats';
 import type { Look } from '../engine/look';
+import { saveBlob } from '../paper';
 
-export function saveBlob(blob: Blob, name: string) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
-}
-
-export function Export({ file, cues, look, line, language, isVideo, size, onClose }: {
+export function Export({ file, cues, look, line, language, isVideo, size, onClose, onTranscript }: {
   file: File;
   cues: Cue[];
   look: Look;
@@ -23,12 +14,12 @@ export function Export({ file, cues, look, line, language, isVideo, size, onClos
   isVideo: boolean;
   size?: { w: number; h: number };
   onClose: () => void;
+  onTranscript: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stop = useRef<AbortController | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [note, setNote] = useState('');
-  const [copied, setCopied] = useState(false);
   const base = file.name.replace(/\.[^.]+$/, '') || 'captions';
 
   useEffect(() => {
@@ -40,11 +31,6 @@ export function Export({ file, cues, look, line, language, isVideo, size, onClos
   const get = (f: (typeof FORMATS)[number]) => {
     saveBlob(new Blob([make(f.id)], { type: `${f.mime};charset=utf-8` }), `${base}.${f.id}`);
     setNote(`${base}.${f.id} is in your downloads.`);
-  };
-  const copy = async () => {
-    await navigator.clipboard.writeText(make('txt'));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
   };
   const paint = async () => {
     stop.current = new AbortController();
@@ -78,7 +64,7 @@ export function Export({ file, cues, look, line, language, isVideo, size, onClos
           ))}
         </ul>
         <div className="export-more">
-          <button className="btn quiet" onClick={() => void copy()}>{copied ? 'Copied' : 'Copy the words'}</button>
+          {progress === null && <button className="btn quiet" onClick={onTranscript}>Open the transcript</button>}
           {isVideo && canBurn() && progress === null && <button className="btn" onClick={() => void paint()}>Download the captioned video</button>}
         </div>
         {progress !== null && (

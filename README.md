@@ -8,6 +8,7 @@ Captions for any audio or video, written on your own device. Drop a file, fix wh
 - **Writes** timed captions with [Whisper](https://github.com/openai/whisper), word by word, in about 100 languages. Filipino and Taglish included.
 - **Edits** text, timing, splits and joins, with the sound underneath and full undo.
 - **Saves** SRT, VTT, ASS, TXT and JSON, or a copy of the video with the captions painted on.
+- **Reads** as a transcript you can download for Word or as text, print, save as PDF, copy, or send as a link. The words travel inside the link, after the `#`, so there's nothing to host.
 - **Uploads nothing.** There is no server. The page's own security policy only lets it contact the site the speech model comes from.
 
 By **sage** ([phcodesage](https://github.com/phcodesage)). If it helps you, [a tip on Ko-fi](https://ko-fi.com/phcodesage) or [Buy Me a Coffee](https://www.buymeacoffee.com/phcodesagep) keeps it going.
@@ -26,6 +27,7 @@ The first time you caption something, the browser downloads the speech model you
 | `npm run build` | Builds the site into `dist` |
 | `npm run check` | Type check |
 | `npm test` | Tests for caption grouping, editing, file formats and sound |
+| `npm run test:transcript` | Tries the transcript's files, printing and links in a real Chrome. No model needed. Set `CHROME_PATH` |
 | `npm run test:e2e` | Drives the built site in a real Chrome, model included. Set `CHROME_PATH` |
 | `npm run art` | Redraws the hare, icons and share picture |
 
