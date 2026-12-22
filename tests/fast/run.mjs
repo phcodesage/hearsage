@@ -7,7 +7,7 @@
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { createHash, createHmac } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,6 +17,9 @@ const OUT = 'test-results';
 mkdirSync(OUT, { recursive: true });
 const URL_ = 'http://localhost:4197';
 const CONFIG = JSON.parse(readFileSync('tests/fast/wrangler.jsonc', 'utf8').replace(/^\s*\/\/.*$/gm, ''));
+/** Made up for this run only. */
+const makeSecret = () => `whsec_${randomBytes(24).toString('base64')}`;
+const SECRET = makeSecret();
 const SAMPLE = 'public/sample/hello-from-hearsage.mp4';
 
 /* ---------------------------------------------------------------- stand-ins */
@@ -59,7 +62,7 @@ const wrangler = (...args) => {
 };
 wrangler('pages', 'functions', 'build', '--outdir', 'tests/fast/build', '--build-output-directory', 'dist', '--compatibility-date', CONFIG.compatibility_date, '--compatibility-flags', 'nodejs_compat');
 wrangler('d1', 'migrations', 'apply', 'DB', '--local', '--persist-to', state, '-c', 'tests/fast/wrangler.jsonc');
-const server = spawn('npx', ['wrangler', 'dev', '-c', 'tests/fast/wrangler.jsonc', '--port', '4197', '--persist-to', state, '--log-level', 'log'], { env, detached: true });
+const server = spawn('npx', ['wrangler', 'dev', '-c', 'tests/fast/wrangler.jsonc', '--port', '4197', '--persist-to', state, '--log-level', 'log', '--var', `DODO_WEBHOOK_SECRET:${SECRET}`], { env, detached: true });
 let log = '';
 server.stdout.on('data', (d) => (log += d));
 server.stderr.on('data', (d) => (log += d));
@@ -74,7 +77,7 @@ for (let i = 0; ; i++) {
 const pass = (key) => fetch(`${URL_}/api/pass`, { headers: { Authorization: `Bearer ${key}` } }).then((r) => r.json());
 const listen = (key, body, query = '') => fetch(`${URL_}/api/listen${query}`, { method: 'POST', body, headers: { Authorization: `Bearer ${key}` } });
 let events = 0;
-const event = async (type, data, { secret = CONFIG.vars.DODO_WEBHOOK_SECRET, at = Date.now(), sentAt = Date.now() } = {}) => {
+const event = async (type, data, { secret = SECRET, at = Date.now(), sentAt = Date.now() } = {}) => {
   const body = JSON.stringify({ business_id: 'bus_1', type, timestamp: new Date(at).toISOString(), data });
   const id = `evt_${++events}`;
   const time = String(Math.floor(sentAt / 1000));
@@ -116,7 +119,7 @@ await check('a sale switches a pass on, for 20 hours and 30 days', async () => {
 });
 
 await check('forged, stale and unrelated events do nothing', async () => {
-  assert.equal((await sell('KEY-BAD-0001', {}, { secret: 'whsec_bm90IHRoZSBzZWNyZXQ=' })).status, 401);
+  assert.equal((await sell('KEY-BAD-0001', {}, { secret: makeSecret() })).status, 401);
   assert.equal((await sell('KEY-BAD-0002', {}, { sentAt: Date.now() - 20 * 60_000 })).status, 401);
   assert.equal((await fetch(`${URL_}/api/paid`, { method: 'POST', body: '{}' })).status, 401);
   assert.equal((await sell('KEY-BAD-0003', { product_id: 'pdt_something_else' })).status, 200);

@@ -11,7 +11,7 @@
     "FAKE": "http://127.0.0.1:4198",
     "DODO_API": "http://127.0.0.1:4198",
     "DODO_PRODUCT": "pdt_fastpass",
-    "DODO_API_KEY": "test-only",
-    "DODO_WEBHOOK_SECRET": "whsec_aGVhcnNhZ2UtdGVzdC1zZWNyZXQtMTIzNDU2Nzg5MA=="
+    "DODO_API_KEY": "test-only"
+    // run.mjs makes up a webhook secret each time and passes it in, so no secret is ever written down here.
   }
 }
