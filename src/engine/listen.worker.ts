@@ -7,7 +7,7 @@ import wasmLoaderUrl from 'onnxruntime-web/ort-wasm-simd-threaded.mjs?url';
 import { tidyWords, type Word } from './cues';
 import { MODELS, RATE, type FailCode, type FromWorker, type ModelId, type RunRequest, type ToWorker } from './protocol';
 import { listenThere, RemoteError } from './remote';
-import { packSpans, Resampler, spansFrom, Tape, unpack, type Span } from './sound';
+import { packSpans, Resampler, skipped, spansFrom, Tape, unpack, type Span } from './sound';
 
 const post = (m: FromWorker, move: Transferable[] = []) => (self as unknown as Worker).postMessage(m, move);
 
@@ -216,7 +216,21 @@ async function write(l: Listener, tape: Tape, pack: Span[], language: string, to
 async function writeThere(tape: Tape, packs: Span[][], job: RunRequest, speech: number) {
   const AT_ONCE = 3;
   let { language } = job;
-  const ask = (pack: Span[]) => listenThere(gather(tape, pack), job.pass ?? '', language, job.toEnglish);
+  const ask = async (pack: Span[]) => {
+    const samples = gather(tape, pack);
+    const seconds = samples.length / RATE;
+    const reply = await listenThere(samples, job.pass ?? '', language, job.toEnglish);
+    let words = tidyWords(reply.words, seconds);
+    // The listener sometimes stops early or jumps ahead, so have it hear what it skipped once more.
+    for (const gap of skipped(words, seconds)) {
+      const piece = samples.subarray(gap.from * RATE, gap.to * RATE);
+      const again = await listenThere(piece, job.pass ?? '', language === 'auto' ? reply.language || 'auto' : language, job.toEnglish).catch(() => null);
+      if (!again) break; // what was heard the first time still counts
+      const found = tidyWords(again.words, gap.to - gap.from).map((w) => ({ t: w.t, s: w.s + gap.from, e: w.e + gap.from }));
+      words = [...words.filter((w) => w.s < gap.from), ...found, ...words.filter((w) => w.s >= gap.from)];
+    }
+    return { words, language: reply.language };
+  };
   let heard = 0;
   const tell = (pack: Span[], words: Word[]) => {
     const seconds = pack.reduce((a, s) => a + s.to - s.from, 0);

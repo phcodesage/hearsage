@@ -190,6 +190,20 @@ export function packSpans(spans: Span[], longest = 28): Span[][] {
   return packs;
 }
 
+/**
+ * Stretches of a pack where nobody was written down. A pack holds only speech, so a long one means
+ * the listener skipped something. Times are the pack's own, and the words must be in order.
+ */
+export function skipped(words: { s: number; e: number }[], seconds: number, least = 2): Span[] {
+  const out: Span[] = [];
+  let from = 0;
+  for (const w of [...words, { s: seconds, e: seconds }]) {
+    if (w.s - from >= least) out.push({ from, to: w.s });
+    from = Math.max(from, w.e);
+  }
+  return out;
+}
+
 /** Maps a time inside a packed window back to the recording. */
 export function unpack(pack: Span[], t: number, end = false): number {
   let used = 0;

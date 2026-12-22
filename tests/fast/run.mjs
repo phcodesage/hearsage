@@ -25,6 +25,7 @@ const heard = [];
 const checkouts = [];
 let broken = 0; // how many listening requests to fail next
 let slow = 0;
+let lazy = 0; // how many times to stop listening halfway
 const fake = createServer(async (req, res) => {
   const body = JSON.parse(Buffer.concat(await req.toArray()).toString() || '{}');
   const send = (o, status = 200) => res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(o));
@@ -38,8 +39,11 @@ const fake = createServer(async (req, res) => {
     if (slow) await new Promise((ok) => setTimeout(ok, slow));
     if (broken > 0) return broken--, send({}, 500);
     const n = heard.length;
-    const words = Array.from({ length: 8 }, (_, i) => ({ word: ` word${n}x${i}`, start: i * 0.5, end: i * 0.5 + 0.4 }));
-    return send({ text: words.map((w) => w.word).join(''), transcription_info: { language: 'tl', duration: 4 }, segments: [{ start: 0, end: 4, text: '', words }] });
+    // Plain sound says how long it is. The app sends about 4000 bytes of Opus a second, and more never hurts here.
+    const seconds = sound.toString('latin1', 0, 4) === 'RIFF' ? (sound.length - 44) / 32000 : Math.min(28, sound.length / 3000);
+    const until = lazy > 0 ? (lazy--, seconds / 3) : seconds;
+    const words = Array.from({ length: Math.max(1, Math.floor(until / 0.5)) }, (_, i) => ({ word: ` word${n}x${i}`, start: i * 0.5, end: i * 0.5 + 0.4 }));
+    return send({ text: words.map((w) => w.word).join(''), transcription_info: { language: 'tl', duration: seconds }, segments: [{ start: 0, end: until, text: '', words }] });
   }
   send({}, 404);
 }).listen(4198, '127.0.0.1');
@@ -123,7 +127,7 @@ await check('listening takes the real length off the pass, whatever the sender s
   const r = await listen('KEY-ONE-0001', wav(10), '?language=tl');
   assert.equal(r.status, 200);
   const out = await r.json();
-  assert.equal(out.words.length, 8);
+  assert.equal(out.words.length, 20);
   assert.equal(out.leftMs, 20 * HOUR - 10_000);
   assert.equal(heard.at(-1).model, '@cf/openai/whisper-large-v3-turbo');
   assert.equal(heard.at(-1).language, 'tl');
@@ -254,6 +258,25 @@ await check('the free listeners never touch the server', async () => {
   await fresh.page.waitForTimeout(2500);
   assert.deepEqual(fresh.ctx.sent, []);
   await fresh.ctx.close();
+});
+
+await check('speech the listener skipped is sent once more and lands in its place', async () => {
+  const skip = await open();
+  await skip.page.evaluate(() => localStorage.setItem('hearsage:pass', 'KEY-ONE-0001'));
+  await skip.page.setInputFiles('#file', SAMPLE);
+  const n = heard.length;
+  lazy = 1;
+  await skip.page.click('.listeners .on-server');
+  await skip.page.click('text=Send the sound and write the captions');
+  await phase(skip.page, 'editing');
+  assert.equal(heard.length, n + 2, 'not heard again');
+  assert.ok(heard[n + 1].bytes < heard[n].bytes, 'sent more than the part it skipped');
+  assert.equal(heard[n + 1].language, 'tl');
+  const text = (await skip.page.$$eval('.cue textarea', (all) => all.map((t) => t.value))).join(' ');
+  const order = [...text.matchAll(/word(\d+)x(\d+)/g)].map((m) => +m[1] * 1000 + +m[2]);
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.ok(order.some((o) => o >= (n + 2) * 1000), 'the second listen was lost');
+  await skip.ctx.close();
 });
 
 await check('a long recording goes a few pieces at a time and stays in order', async () => {
