@@ -89,8 +89,8 @@ Word error rates, which also count words it added: English 12% and 7%, Filipino 
 
 - It doesn't tell speakers apart.
 - Singing, crosstalk and loud music confuse it.
-- Phones are slow. Use Quick, and keep the screen on.
-- Long files need memory: about 115 MB per hour of sound, plus the model.
+- It takes time. On a four-core test machine, Quick ran about four times faster than real time and Careful about as fast as real time. Phones are slower. Use Quick there, and keep the screen on.
+- It takes memory. A one-hour file with Quick used about 2 GB, so close other tabs for long recordings.
 - It can't open AVI, WMV, AMR or DRM-locked files, or video with AC3 sound.
 - The captioned video needs a browser with WebCodecs, such as a current Chrome, Edge or Safari. The caption files don't.
 

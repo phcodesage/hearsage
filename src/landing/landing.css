@@ -56,9 +56,9 @@
 .show-stage { position: relative; }
 .show-stage video { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; background: #cfe3c2; }
 .show-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.show-play { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 84px; height: 84px; margin: -42px; border: 0; border-radius: 50%; background: var(--sun); transition: opacity 0.2s, transform 0.2s; }
+.show-play { position: absolute; left: 4%; top: 7%; display: grid; place-items: center; width: clamp(56px, 11%, 84px); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: var(--sun); transition: opacity 0.2s, transform 0.2s; }
 .show-play:hover { transform: scale(1.06); }
-.show-play svg { width: 40px; fill: var(--ink); }
+.show-play svg { width: 48%; fill: var(--ink); }
 .playing .show-play { opacity: 0; }
 .playing .show-play:focus-visible { opacity: 1; }
 

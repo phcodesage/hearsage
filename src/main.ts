@@ -130,7 +130,7 @@ const paint = () => {
   if (board.width !== w) [board.width, board.height] = [w, h];
   const ctx = board.getContext('2d')!;
   ctx.clearRect(0, 0, w, h);
-  const t = clip.currentTime || 1;
+  const t = clip.currentTime || 2;
   const i = cueAt(cues, t);
   if (i >= 0) drawCaption(ctx, w, h, cues[i], t, look, SHAPES.standard.line);
 };
