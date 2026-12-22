@@ -10,7 +10,7 @@ const names = (() => {
   }
 })();
 
-const OWN: Record<string, string> = { tl: 'Filipino', jw: 'Javanese', zh: 'Chinese', no: 'Norwegian' };
+const OWN: Record<string, string> = { tl: 'Filipino', jw: 'Javanese', zh: 'Chinese', no: 'Norwegian', ba: 'Bashkir', bo: 'Tibetan' };
 export const languageName = (code: string) => OWN[code] ?? names?.of(code) ?? code;
 
 export const LANGUAGES = [

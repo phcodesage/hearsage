@@ -272,10 +272,10 @@ export function Studio({ file, instant, onLeave, onFile }: {
 
   /* ------------------------------------------------------------ view */
 
-  const share = progress.step === 'fetch' ? progress.loaded / progress.total : progress.done;
+  const share = progress.step === 'fetch' ? (progress.total ? progress.loaded / progress.total : 0) : progress.done;
   const words_ = {
     open: 'Opening your file',
-    fetch: `Getting the listener, ${Math.round(progress.loaded / 1e6)} of ${Math.round(progress.total / 1e6)} MB`,
+    fetch: progress.total ? `Getting the listener, ${Math.round(progress.loaded / 1e6)} of ${Math.round(progress.total / 1e6)} MB` : 'Getting the listener',
     scan: 'Finding the speech',
     write: language ? `Writing down the ${languageName(language)}` : 'Listening',
   }[progress.step];

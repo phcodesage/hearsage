@@ -26,7 +26,6 @@ async function open(file: File, instant?: Partial<Choice>) {
   landing.hidden = true;
   studio.hidden = false;
   window.scrollTo(0, 0);
-  document.title = `${file.name} · Hearsage`;
   if (history.state !== 'studio') history.pushState('studio', '');
   close = mount(studio, file, instant, () => history.back());
 }
