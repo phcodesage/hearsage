@@ -1,6 +1,6 @@
 /**
  * The Fast pass from buying to captions, on this machine: real functions, real database engine, real browser.
- * Only the listener and the payment service are stand-ins. Build with VITE_FAST_PASS=on first.
+ * Only the listener and the payment service are stand-ins. Build with VITE_FAST_PASS=on and CONTACT_EMAIL first.
  *
  *   npm run test:fast
  */
@@ -188,6 +188,20 @@ await check('a refund that arrives before the sale still wins', async () => {
   assert.equal((await pass('KEY-EARLY-001')).state, 'stopped');
 });
 
+await check('a pass is forgotten about a year after it ends', async () => {
+  await sell('KEY-ANCIENT-1', { expires_at: new Date(Date.now() - 366 * 24 * HOUR).toISOString() });
+  await sell('KEY-LASTYEAR1', { expires_at: new Date(Date.now() - 300 * 24 * HOUR).toISOString() });
+  assert.equal((await pass('KEY-ANCIENT-1')).state, 'unknown');
+  assert.equal((await pass('KEY-LASTYEAR1')).state, 'ended');
+});
+
+await check('a pass made by hand works', async () => {
+  const [, key, line] = /Key: (\S+)[\s\S]*?(INSERT .*)/.exec(spawnSync('node', ['scripts/make-pass.mjs', '2', '30'], { encoding: 'utf8' }).stdout);
+  sql(line);
+  const p = await pass(key);
+  assert.deepEqual([p.state, p.leftMs], ['ready', 2 * HOUR]);
+});
+
 await check('the database holds no key, name or email', async () => {
   const rows = sql('SELECT * FROM passes');
   assert.ok(rows.length >= 5);
@@ -339,6 +353,7 @@ await check('phone: no pass, a wrong key, a right key', async () => {
 await check('the page about the pass opens', async () => {
   await page.goto(`${URL_}/fast-pass`);
   assert.ok(await page.isVisible('text=What happens to your recording'));
+  assert.ok(await page.isVisible('text=for all of it back'));
   await page.screenshot({ path: `${OUT}/fast-about.png`, fullPage: true });
   assert.deepEqual(ctx.errors, []);
 });

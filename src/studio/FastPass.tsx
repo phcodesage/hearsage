@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { buyPass, checkPass, describePass, forgetPass, PRICE, type Pass } from './pass';
+import { buyPass, checkPass, describePass, forgetPass, PRICE, SELLING, type Pass } from './pass';
 
 const trouble: Record<Exclude<Pass['state'], 'ready'>, string> = {
   used: 'This pass has no hours left.',
@@ -44,9 +44,10 @@ export function FastPass({ pass, onPass }: { pass: Pass | null; onPass: (p: Pass
   return (
     <div className="pass">
       <p><b>Fast needs a pass.</b> {PRICE} covers 20 hours of recordings over 30 days. It doesn’t renew by itself. <a href="/fast-pass" target="_blank">About the pass</a></p>
-      <button className="btn sun" onClick={buy} disabled={!!busy}>{busy === 'buy' ? 'Opening the checkout' : `Get a pass, ${PRICE}`}</button>
+      {!SELLING && <p>You can’t buy a pass yet. If you have a key, paste it here.</p>}
+      {SELLING && <button className="btn sun" onClick={buy} disabled={!!busy}>{busy === 'buy' ? 'Opening the checkout' : `Get a pass, ${PRICE}`}</button>}
       <form onSubmit={use}>
-        <label htmlFor="pass-key">Or paste the key from your email</label>
+        <label htmlFor="pass-key">{SELLING ? 'Or paste the key from your email' : 'Pass key'}</label>
         <div>
           <input id="pass-key" className="mono" value={key} onChange={(e) => setKey(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} aria-describedby="pass-wrong" />
           <button className="btn" disabled={!key.trim() || !!busy}>{busy === 'key' ? 'Checking' : 'Use it'}</button>

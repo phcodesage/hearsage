@@ -107,6 +107,7 @@
 .plan.fast { background: var(--ink); color: var(--white); }
 .plan.fast .cost b { color: var(--sun); }
 .plan .wrong { color: var(--sun); font-weight: 600; }
+.plan .shut { margin-top: 10px; }
 .plan .wrong:empty { display: none; }
 .langs td:nth-child(3) b { color: var(--sun); }
 .arrived { position: fixed; top: 12px; left: 50%; z-index: 30; width: max-content; max-width: min(560px, calc(100vw - 24px)); transform: translateX(-50%); padding: 14px 20px 15px; border-radius: 12px; background: var(--ink); color: var(--white); font-weight: 600; }
@@ -117,6 +118,7 @@
 .paper ul { padding-left: 1.2em; list-style: disc; }
 .paper ol { padding-left: 1.4em; list-style: decimal; }
 .paper li + li { margin-top: 8px; }
+.paper .mail { font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; }
 .paper .back { margin-top: 40px; }
 .plan-note { max-width: 44em; margin-top: 24px; }
 
@@ -127,6 +129,8 @@
 .sage a { font-weight: 700; }
 footer { display: grid; gap: 8px; padding-block: 28px 100px; border-top: 2px solid var(--ink); font-size: 0.95rem; }
 footer .link { text-align: left; }
+.policies { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.policies a { padding-block: 6px; }
 
 /* the page's own captions */
 .cc { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 20; display: flex; align-items: stretch; transform: translateX(-50%); max-width: calc(100vw - 24px); }

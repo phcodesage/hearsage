@@ -1,6 +1,6 @@
 import { json, type Env } from '../../server/env';
 import { trusted, type PaymentEvent } from '../../server/dodo';
-import { addPass, stopPass } from '../../server/pass';
+import { addPass, forgetOld, stopPass } from '../../server/pass';
 
 /**
  * Payment events. A sale switches a pass on; a refund, a lost dispute or a withdrawn key switches it off.
@@ -21,5 +21,6 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   } else if ((type === 'refund.succeeded' || type === 'dispute.lost') && data.payment_id) {
     await stopPass(env.DB, { paymentId: data.payment_id, at });
   }
+  await forgetOld(env.DB);
   return json({ ok: true });
 };

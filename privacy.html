@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy · Hearsage</title>
+    <meta name="description" content="What Hearsage does with your recordings and your details." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#a9c29b" />
+    <script type="module" src="/src/fast-pass.ts"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/" aria-label="Hearsage by sage"><span class="brand-hare"><!--hare--></span><b>Hearsage</b><span>by sage</span></a>
+    </header>
+    <main class="paper">
+      <h1>Privacy</h1>
+      <p>Last changed December 22, 2026.</p>
+      <p>Rechcel Toledo, known as sage, runs Hearsage from Davao City, Philippines, and is responsible for what’s described here. Write to <a href="mailto:%EMAIL%">%EMAIL%</a> about any of it.</p>
+
+      <h2>With the free listeners</h2>
+      <p>Your recording and your captions stay on your device. Nothing is uploaded. Your browser keeps the speech model and your latest captions, so they’re there next time. You can delete both at the bottom of the front page.</p>
+      <p>The speech model comes from Hugging Face. Like any site, it sees your internet address when your browser downloads it.</p>
+
+      <h2>With the Fast pass</h2>
+      <p>Nothing is sent unless you choose Fast and press <b>Send the sound and write the captions</b>. Then:</p>
+      <ol>
+        <li>Your browser finds the parts with speech and sends only that sound, in pieces of up to 28 seconds. The picture and the file itself stay on your device.</li>
+        <li>Our server, which runs on Cloudflare, hands each piece to Cloudflare’s speech service, sends the words back to you, and drops the sound.</li>
+        <li>We don’t save the sound or the words, and we don’t write them to any log. Cloudflare says it <a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/">doesn’t keep them once they’re processed, or train models on them</a>.</li>
+      </ol>
+      <p>Cloudflare has servers in many countries, so the sound may be handled outside yours.</p>
+
+      <h2>What we keep about a pass</h2>
+      <p>We keep a scrambled copy of the key, the payment’s reference number, how much time is used and when the pass ends. We need these to count your hours and give refunds. They’re deleted about a year after the pass ends. Your browser keeps the key itself until you remove it.</p>
+      <!--closed--><p>Passes aren’t on sale yet, so there are no payment details at all.</p><!--/closed-->
+      <!--selling--><p>Dodo Payments takes the payment. It has your name, email and payment details, and uses them under its own privacy policy. We can look up a payment there to help you or refund you. Your card number never reaches us.</p><!--/selling-->
+
+      <h2>Visits to this site</h2>
+      <p>Cloudflare hosts the site and sees your internet address, as any host does, to deliver pages and stop attacks. Hearsage has no ads and no visitor tracking.</p>
+
+      <h2>When you write to us</h2>
+      <p>We keep your email for as long as it takes to help you, and to have a record of refunds.</p>
+
+      <h2>Your rights</h2>
+      <p>You can ask to see, correct or delete what we hold about you. We’ll need the payment’s reference number to find a pass, since we don’t keep your name with it. If you think we’ve handled your details badly, you can also complain to the National Privacy Commission of the Philippines or the privacy office where you live.</p>
+      <p class="back"><a class="btn" href="/">Back to Hearsage</a></p>
+    </main>
+    <footer>
+      <!--policies-->
+    </footer>
+  </body>
+</html>

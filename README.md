@@ -27,7 +27,9 @@ The first time you caption something, the browser downloads the speech model you
 | `npm run check` | Type check |
 | `npm test` | Tests for caption grouping, editing, file formats and sound |
 | `npm run test:e2e` | Drives the built site in a real Chrome, model included. Set `CHROME_PATH` |
-| `npm run test:fast` | Tries the Fast pass from buying to captions, with stand-ins for the listener and the payment service. Build with `VITE_FAST_PASS=on` first |
+| `npm run test:fast` | Tries the Fast pass from buying to captions, with stand-ins for the listener and the payment service. Build with `VITE_FAST_PASS=on CONTACT_EMAIL=you@example.com` first |
+| `npm run test:show` | Builds and checks the site as it looks before passes are on sale |
+| `npm run pass -- 2 30` | Makes a pass by hand, here 2 hours over 30 days. Prints the key and the line to run in the D1 console |
 | `npm run art` | Redraws the hare, icons and share picture |
 
 ## Put it on Cloudflare Pages
@@ -67,14 +69,21 @@ speech windows ─► Opus ─► /api/listen ─► takes the time off the pass
 | `POST /api/buy` | Opens a checkout at Dodo Payments |
 | `POST /api/paid` | Signed payment events: sales, refunds, lost disputes and withdrawn keys, in any order |
 
-To switch it on:
+It has three settings. `off` shows nothing and is the default. `show` puts the price, the policies and the working Fast listener on the site for people who have a key, with nothing to buy. `on` sells passes. Payment companies want to see `show` before they approve a seller.
 
-1. In Dodo Payments, make a one-time product with license keys that expire after 30 days. Turn on Adaptive Currency, so GCash can show for buyers in the Philippines.
-2. In Cloudflare, make a D1 database and run `migrations/0001_passes.sql` in its console.
-3. In the Pages project's settings, under Production, add the bindings `AI` (Workers AI) and `DB` (that database), and the compatibility flag `nodejs_compat`.
-4. Add the variables `VITE_FAST_PASS` = `on`, `FAST_PASS` = `on`, `DODO_API` = `https://live.dodopayments.com` and `DODO_PRODUCT` = the product's id. Add `DODO_API_KEY` and `DODO_WEBHOOK_SECRET` as secrets. They never go in this repository.
-5. In Dodo Payments, add a webhook to `https://<your address>/api/paid` for `license_key.created`, `entitlement_grant.revoked`, `refund.succeeded` and `dispute.lost`.
-6. Deploy again, then buy one pass yourself and refund it.
+For `show`:
+
+1. In Cloudflare, make a D1 database and run `migrations/0001_passes.sql` in its console.
+2. In the Pages project's settings, under Production, add the bindings `AI` (Workers AI) and `DB` (that database), and the compatibility flag `nodejs_compat`.
+3. Add the variables `VITE_FAST_PASS` = `show`, `FAST_PASS` = `on` and `CONTACT_EMAIL` = the address buyers write to, which the site shows.
+4. Deploy. Make a key with `npm run pass` for whoever needs to try it.
+
+For `on`, once the payment company has approved you:
+
+5. In Dodo Payments, make a one-time product with license keys that expire after 30 days. Turn on Adaptive Currency, so GCash can show for buyers in the Philippines.
+6. Change `VITE_FAST_PASS` to `on`, and add `DODO_API` = `https://live.dodopayments.com` and `DODO_PRODUCT` = the product's id. Add `DODO_API_KEY` and `DODO_WEBHOOK_SECRET` as secrets. They never go in this repository.
+7. In Dodo Payments, add a webhook to `https://<your address>/api/paid` for `license_key.created`, `entitlement_grant.revoked`, `refund.succeeded` and `dispute.lost`.
+8. Deploy again, then buy one pass yourself and refund it.
 
 ## How it works
 

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>About the Fast pass · Hearsage</title>
-    <meta name="description" content="What the Hearsage Fast pass covers, what happens to your recordings, and refunds." />
+    <meta name="description" content="What the Hearsage Fast pass covers, how well it hears and what it costs." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#a9c29b" />
     <script type="module" src="/src/fast-pass.ts"></script>
@@ -25,22 +25,18 @@
       </ul>
 
       <h2>What happens to your recording</h2>
-      <p>Nothing is sent unless you choose Fast and press <b>Send the sound and write the captions</b>. Then:</p>
-      <ol>
-        <li>Your browser finds the parts with speech and sends only that sound, in pieces of up to 28 seconds. The picture and the file itself stay on your device.</li>
-        <li>Our server, which runs on Cloudflare, hands each piece to Cloudflare’s speech service, sends the words back to you, and drops the sound.</li>
-        <li>We don’t save the sound or the words, and we don’t write them to any log. Cloudflare says it <a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/">doesn’t keep them once they’re processed, or train models on them</a>.</li>
-      </ol>
-      <p>For your pass we keep a scrambled copy of the key, the payment’s reference number, how much time is used and when it ends. We don’t keep your name or email. The payment company, Dodo Payments, has those from the checkout, along with your payment details, which never reach us.</p>
+      <p>Nothing is sent unless you choose Fast and press <b>Send the sound and write the captions</b>. Then your browser sends only the parts with speech, in short pieces. Our server writes them down and doesn’t keep the sound or the words. The picture and the file itself stay on your device. The <a href="/privacy">privacy page</a> has the details.</p>
       <p>Only send recordings you’re allowed to share. If other people are speaking, that may mean asking them first.</p>
 
       <h2>How good it is</h2>
       <p>On 60 read-aloud clips per language, the Fast listener got 90 of 100 Filipino words right and 95 of 100 English ones. Real recordings have noise and crosstalk, so expect to fix some words. If you caption clear English on a computer, the free Careful listener gets 94, so you may not need a pass.</p>
 
-      <h2>Refunds</h2>
-      <p>If it doesn’t work for you, ask within 7 days of buying for a full refund, as long as you’ve used less than an hour. If the server is down and you can’t use your pass, you get a refund whenever that happens. A refund switches the pass off.</p>
-      <p><a href="https://phcodesage.github.io/#contact">Say hello to sage</a> for refunds, a lost key or anything else.</p>
+      <h2>What it costs</h2>
+      <p>$7, once, for 30 days. <!--closed-->You can’t buy a pass yet. If you have a key, choose a file on the front page, pick Fast and paste it.<!--/closed--><!--selling-->If it doesn’t work for you, ask within 7 days for all of it back, as long as you’ve used less than an hour. More on <a href="/refunds">refunds</a>.<!--/selling--></p>
       <p class="back"><a class="btn" href="/">Back to Hearsage</a></p>
     </main>
+    <footer>
+      <!--policies-->
+    </footer>
   </body>
 </html>

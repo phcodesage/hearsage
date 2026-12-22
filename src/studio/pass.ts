@@ -2,8 +2,9 @@
 export type PassState = 'ready' | 'used' | 'ended' | 'stopped' | 'unknown';
 export type Pass = { key: string; state: PassState; leftMs: number; endsAt: number };
 
-/** Off unless the build says so, which keeps the whole thing off the live site until sales open. */
-export const FAST = import.meta.env.VITE_FAST_PASS === 'on';
+/** Off unless the build says so. "show" works for people with a key, and only "on" sells passes. */
+export const SELLING = import.meta.env.VITE_FAST_PASS === 'on';
+export const FAST = SELLING || import.meta.env.VITE_FAST_PASS === 'show';
 export const PRICE = '$7';
 
 const SLOT = 'hearsage:pass';

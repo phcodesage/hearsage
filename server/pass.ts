@@ -60,3 +60,12 @@ export async function stopPass(db: D1Database, by: { key?: string | null; paymen
     .bind(hash, by.paymentId ?? null, by.at)
     .run();
 }
+
+const KEEP = 365 * 86_400_000;
+
+/** The privacy page says a pass is forgotten about a year after it ends. This is where that happens. */
+export const forgetOld = (db: D1Database, now = Date.now()) =>
+  db.batch([
+    db.prepare('DELETE FROM passes WHERE ends_at < ?').bind(now - KEEP),
+    db.prepare('DELETE FROM stopped_payments WHERE at < ?').bind(now - KEEP),
+  ]);

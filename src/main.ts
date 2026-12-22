@@ -6,7 +6,7 @@ import { CAPTION_FONT, drawCaption } from './engine/draw';
 import { LOOKS } from './engine/look';
 import sample from './landing/sample-cues.json';
 import type { Choice } from './studio/Setup';
-import { arriveFromCheckout, buyPass, FAST } from './studio/pass';
+import { arriveFromCheckout, buyPass, SELLING } from './studio/pass';
 import { clearSaved } from './studio/saved';
 
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -161,7 +161,7 @@ void document.fonts.load(`800 40px ${CAPTION_FONT}`).then(paint);
 
 /* --------------------------------------------------------------- the Fast pass */
 
-if (FAST) {
+if (SELLING) {
   const note = document.createElement('p');
   note.className = 'arrived';
   note.setAttribute('role', 'status');

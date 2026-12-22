@@ -23,20 +23,29 @@ const ort = fileURLToPath(new URL('./node_modules/onnxruntime-web/dist/ort.wasm.
 const site = (process.env.SITE_URL ?? process.env.CF_PAGES_URL ?? 'https://hearsage.pages.dev').replace(/\/$/, '');
 
 // The Fast pass stays out of every build that doesn't ask for it, so the live site can't show it early.
-// The fast-pass branch asks, which gives it a test copy of its own on Cloudflare Pages.
-const fast = (process.env.VITE_FAST_PASS ??= process.env.CF_PAGES_BRANCH === 'fast-pass' ? 'on' : 'off') === 'on';
+//   off   nothing about it, which is the default
+//   show  the price, the policies and a working Fast listener for people with a key, but nothing to buy
+//   on    passes are on sale
+const mode = (process.env.VITE_FAST_PASS ??= 'off');
+if (!['off', 'show', 'on'].includes(mode)) throw new Error(`VITE_FAST_PASS is "${mode}". Use off, show or on.`);
+const fast = mode !== 'off';
+const email = process.env.CONTACT_EMAIL ?? '';
+if (fast && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email)) throw new Error('Set CONTACT_EMAIL, the address buyers write to. It is shown on the site.');
 const cut = (html: string, name: string) => html.replace(new RegExp(`<!--${name}-->[\\s\\S]*?<!--/${name}-->\\n?`, 'g'), '');
-const only = (html: string) => cut(html, fast ? 'free-only' : 'fast').replace(/<!--\/?(fast|free-only)-->/g, '');
+const only = (html: string) =>
+  [...(fast ? ['free-only'] : ['fast']), ...(mode === 'on' ? ['closed'] : ['selling'])].reduce(cut, html).replace(/<!--\/?(fast|free-only|closed|selling)-->/g, '');
+const policies = '<nav class="policies" aria-label="Policies"><a href="/terms">Terms</a> <a href="/privacy">Privacy</a> <a href="/refunds">Refunds</a> <a href="/contact">Contact</a></nav>';
+const pages = ['fast-pass', 'terms', 'privacy', 'refunds', 'contact'].map((p) => `${p}.html`);
 
 export default defineConfig({
   plugins: [
     react(),
-    { name: 'art', transformIndexHtml: { order: 'pre', handler: (html) => only(html).replace(/<!--(\w+)-->/g, (all, key) => slots[key] ?? all).replaceAll('%SITE%', site) } },
+    { name: 'art', transformIndexHtml: { order: 'pre', handler: (html) => only(html).replace('<!--policies-->', policies).replace(/<!--(\w+)-->/g, (all, key) => slots[key] ?? all).replaceAll('%SITE%', site).replaceAll('%EMAIL%', email) } },
   ],
   resolve: { alias: [{ find: /^onnxruntime-web\/webgpu$/, replacement: ort }] },
   worker: { format: 'es' },
   optimizeDeps: { exclude: ['@huggingface/transformers', 'onnxruntime-web'] },
-  build: { rolldownOptions: { input: ['index.html', ...(fast ? ['fast-pass.html'] : [])] }, target: 'es2022', assetsInlineLimit: 2048, chunkSizeWarningLimit: 1500 },
+  build: { rolldownOptions: { input: ['index.html', ...(fast ? pages : [])] }, target: 'es2022', assetsInlineLimit: 2048, chunkSizeWarningLimit: 1500 },
   server: { headers: devHeaders },
   preview: { headers },
 });
