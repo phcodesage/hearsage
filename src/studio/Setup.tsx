@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { savedModels } from '../engine/client';
+import { findGpu } from '../engine/gpu';
 import { MODELS, type ModelId } from '../engine/protocol';
 import { LANGUAGES } from './languages';
 import type { Saved } from './saved';
 
-export type Choice = { model: ModelId; language: string; toEnglish: boolean };
+export type Choice = { model: ModelId; language: string; toEnglish: boolean; gpu: { half: boolean } | null };
 
 const mb = (n: number) => `${Math.round(n / 1e6)} MB`;
 
@@ -18,7 +19,10 @@ export function Setup({ file, choice, onChoice, onStart, saved, onResume, onOthe
   onOther: () => void;
 }) {
   const [have, setHave] = useState<Set<ModelId>>(new Set());
-  useEffect(() => void savedModels().then(setHave), []);
+  const [chip, setChip] = useState<{ half: boolean } | null>(null);
+  useEffect(() => void savedModels(choice.gpu).then(setHave), [choice.gpu]);
+  useEffect(() => void findGpu().then(setChip), []);
+  const size = (id: ModelId) => (choice.gpu ? MODELS[id].gpuBytes[choice.gpu.half ? 'half' : 'full'] : MODELS[id].bytes);
   const pickLanguage = (language: string) => onChoice({ ...choice, language, model: language === 'tl' ? 'careful' : choice.model });
 
   return (
@@ -62,10 +66,13 @@ export function Setup({ file, choice, onChoice, onStart, saved, onResume, onOthe
             <label key={id}>
               <input type="radio" name="model" checked={choice.model === id} onChange={() => onChoice({ ...choice, model: id })} />
               <span><b>{MODELS[id].name}</b><small>{MODELS[id].blurb}</small>
-                <small className="mono">{have.has(id) ? 'Saved on this device' : `${mb(MODELS[id].bytes)}, downloads once`}</small></span>
+                <small className="mono">{have.has(id) ? 'Saved on this device' : `${mb(size(id))}, downloads once`}</small></span>
             </label>
           ))}
         </div>
+        {chip && (
+          <label className="check"><input type="checkbox" checked={!!choice.gpu} onChange={(e) => onChoice({ ...choice, gpu: e.target.checked ? chip : null })} /> Use the graphics chip. Good for long files, but new, and a bigger download.</label>
+        )}
       </fieldset>
 
       <button className="btn go" onClick={onStart}>Write the captions</button>

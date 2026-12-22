@@ -15,9 +15,8 @@ const headers = Object.fromEntries(
 );
 const { 'Content-Security-Policy': _csp, ...devHeaders } = headers;
 
-// The library asks for ONNX Runtime's GPU build, whose engine file is over the 25 MiB that
-// Cloudflare Pages allows. The plain build is 14 MB and does everything used here.
-const ort = fileURLToPath(new URL('./node_modules/onnxruntime-web/dist/ort.wasm.min.mjs', import.meta.url));
+// The library asks for ONNX Runtime's all-in-one build. src/engine/ort.ts says why it gets another.
+const ort = fileURLToPath(new URL('./src/engine/ort.ts', import.meta.url));
 
 // Share pictures need a full address. Cloudflare Pages provides its own during a build.
 const site = (process.env.SITE_URL ?? process.env.CF_PAGES_URL ?? 'https://hearsage.pages.dev').replace(/\/$/, '');

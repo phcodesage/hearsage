@@ -1,15 +1,19 @@
-import type { Word } from './cues';
 import { MODELS, RATE, type FailCode, type FromWorker, type ModelId, type RunRequest, type ToWorker } from './protocol';
 
-export type Handlers = {
-  on: (m: FromWorker) => void;
-};
-
 let worker: Worker | null = null;
+let workerName = '';
+let greeted = false;
 
 /** Starts a listening job and returns the function that stops it. */
 export function listen(job: Omit<RunRequest, 'type'>, on: (m: FromWorker) => void): () => void {
-  worker ??= new Worker(new URL('./listen.worker.ts', import.meta.url), { type: 'module', name: 'listen' });
+  const name = job.gpu ? 'listen-gpu' : 'listen';
+  if (worker && workerName !== name) {
+    worker.terminate();
+    worker = null;
+  }
+  workerName = name;
+  if (!worker) greeted = false;
+  worker ??= new Worker(new URL('./listen.worker.ts', import.meta.url), { type: 'module', name });
   const w = worker;
   let live = true;
   const finish = () => {
@@ -19,6 +23,10 @@ export function listen(job: Omit<RunRequest, 'type'>, on: (m: FromWorker) => voi
   };
   w.onmessage = async (e: MessageEvent<FromWorker>) => {
     if (!live) return;
+    if (e.data.type === 'hello') {
+      greeted = true;
+      return send(w, { type: 'run', ...job });
+    }
     if (e.data.type === 'need-pcm') {
       const pcm = await decodeWhole(job.file);
       if (live) send(w, { type: 'pcm', ...pcm }, pcm.samples ? [pcm.samples.buffer] : []);
@@ -34,7 +42,7 @@ export function listen(job: Omit<RunRequest, 'type'>, on: (m: FromWorker) => voi
     if (worker === w) worker = null;
     on({ type: 'fail', code: 'crashed', detail: e.message || 'The listener stopped' });
   };
-  send(w, { type: 'run', ...job });
+  if (greeted) send(w, { type: 'run', ...job });
   return () => {
     if (!live) return;
     finish();
@@ -62,15 +70,16 @@ async function decodeWhole(file: File): Promise<{ samples: Float32Array | null; 
   }
 }
 
-/** Speech models already saved in this browser. */
-export async function savedModels(): Promise<Set<ModelId>> {
+/** Speech models already saved in this browser. The graphics chip uses its own copies. */
+export async function savedModels(gpu: { half: boolean } | null): Promise<Set<ModelId>> {
   const found = new Set<ModelId>();
   try {
     if (!(await caches.has('transformers-cache'))) return found;
     const urls = (await (await caches.open('transformers-cache')).keys()).map((r) => r.url);
     for (const id of Object.keys(MODELS) as ModelId[]) {
       const mine = urls.filter((u) => u.includes(MODELS[id].repo) && u.includes(MODELS[id].revision));
-      if (mine.some((u) => u.includes('encoder_model')) && mine.some((u) => u.includes('decoder_model'))) found.add(id);
+      const files = gpu ? [gpu.half ? 'encoder_model_fp16.onnx' : 'encoder_model.onnx', 'decoder_model_merged_q4.onnx'] : ['encoder_model_quantized.onnx', 'decoder_model_merged_quantized.onnx'];
+      if (files.every((f) => mine.some((u) => u.endsWith(`/${f}`)))) found.add(id);
     }
   } catch {
     // Private windows may refuse storage. The model then downloads again next time.
@@ -94,5 +103,3 @@ export const failText: Record<FailCode, { title: string; fix: string }> = {
   'too-big': { title: 'This device ran out of memory', fix: 'Close other tabs, switch to the Quick listener, or cut the recording into shorter parts.' },
   crashed: { title: 'The listener stopped partway', fix: 'Try again. If it stops at the same point, switch to the Quick listener.' },
 };
-
-export type { Word };

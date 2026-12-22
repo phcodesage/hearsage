@@ -29,7 +29,7 @@ export function Studio({ file, instant, onLeave, onFile }: {
   onFile: (f: File) => void;
 }) {
   const [phase, setPhase] = useState<Phase>('setup');
-  const [choice, setChoice] = useState<Choice>(() => ({ model: isPhone() ? 'quick' : 'careful', language: 'auto', toEnglish: false, ...instant }));
+  const [choice, setChoice] = useState<Choice>(() => ({ model: isPhone() ? 'quick' : 'careful', language: 'auto', toEnglish: false, gpu: null, ...instant }));
   const [saved, setSaved] = useState<Saved | null>(() => load(file));
   const [progress, setProgress] = useState<Progress>({ step: 'open', done: 0, loaded: 0, total: 1, ready: false });
   const [partial, setPartial] = useState('');
@@ -67,7 +67,7 @@ export function Studio({ file, instant, onLeave, onFile }: {
 
   /* ------------------------------------------------------- listening */
 
-  const start = (listenAnyway = false) => {
+  const start = (listenAnyway = false, pick = choice) => {
     words.current = [];
     history.reset([]);
     setPartial('');
@@ -75,7 +75,7 @@ export function Studio({ file, instant, onLeave, onFile }: {
     setProgress({ step: 'open', done: 0, loaded: 0, total: 1, ready: false });
     setPhase('listening');
     let total = 0;
-    stop.current = listen({ file, ...choice, listenAnyway }, (m) => {
+    stop.current = listen({ file, ...pick, listenAnyway }, (m) => {
       switch (m.type) {
         case 'decode':
           return setProgress((p) => ({ ...p, step: 'open', done: m.done }));
@@ -86,7 +86,7 @@ export function Studio({ file, instant, onLeave, onFile }: {
         case 'model':
           return setProgress((p) => ({ ...p, loaded: m.loaded, total: m.total, ready: m.ready, step: p.step === 'fetch' && m.ready ? 'write' : p.step }));
         case 'scan':
-          return setProgress((p) => (p.ready ? { ...p, step: 'scan', done: m.done } : p));
+          return setProgress((p) => (p.ready ? { ...p, step: m.done < 1 ? 'scan' : 'write', done: m.done < 1 ? m.done : 0 } : p));
         case 'language':
           return setLanguage(m.code);
         case 'partial':
@@ -101,6 +101,12 @@ export function Studio({ file, instant, onLeave, onFile }: {
           return setPhase(words.current.length ? 'editing' : 'silent');
         case 'fail':
           console.error(m.detail);
+          if (pick.gpu && m.code === 'crashed') {
+            const plain = { ...pick, gpu: null };
+            setChoice(plain);
+            say('The graphics chip couldn’t do this one. Carrying on without it.');
+            return start(listenAnyway, plain);
+          }
           setFail(m.code);
           return setPhase('failed');
       }

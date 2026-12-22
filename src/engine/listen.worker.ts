@@ -1,9 +1,8 @@
 /** Opens the file, finds the speech and writes it down. Everything here runs on the visitor's device. */
 import { ALL_FORMATS, AudioSampleSink, BlobSource, Input } from 'mediabunny';
 import { env, pipeline, Tensor, WhisperTextStreamer } from '@huggingface/transformers';
-import * as ort from 'onnxruntime-web/webgpu';
-import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
-import wasmLoaderUrl from 'onnxruntime-web/ort-wasm-simd-threaded.mjs?url';
+import type { InferenceSession } from 'onnxruntime-web';
+import * as ort from './ort';
 import { tidyWords, type Word } from './cues';
 import { MODELS, RATE, type FailCode, type FromWorker, type ModelId, type RunRequest, type ToWorker } from './protocol';
 import { packSpans, Resampler, spansFrom, Tape, unpack, type Span } from './sound';
@@ -20,7 +19,7 @@ env.allowLocalModels = false;
 env.useWasmCache = false;
 const wasm = env.backends.onnx.wasm!;
 const asset = (u: string) => new URL(u, self.location.origin).href;
-wasm.wasmPaths = { wasm: asset(wasmUrl), mjs: asset(wasmLoaderUrl) };
+wasm.wasmPaths = ort.enginePaths;
 wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 2) - 1)) : 1;
 
 /* ------------------------------------------------------------------ sound */
@@ -96,8 +95,12 @@ async function readSound(file: File): Promise<Tape> {
 
 const FRAME = 512;
 
+let speechFinder: Promise<InferenceSession> | null = null;
+const loadSpeechFinder = () =>
+  (speechFinder ??= ort.InferenceSession.create(asset('/vad/silero_vad.onnx'), { executionProviders: ['wasm'], intraOpNumThreads: 1 }));
+
 async function findSpeech(tape: Tape): Promise<Span[]> {
-  const vad = await ort.InferenceSession.create(asset('/vad/silero_vad.onnx'), { executionProviders: ['wasm'], intraOpNumThreads: 1 });
+  const vad = await loadSpeechFinder();
   const frames = Math.floor(tape.length / FRAME);
   const odds = new Float32Array(frames);
   const sr = new ort.Tensor('int64', BigInt64Array.from([BigInt(RATE)]), []);
@@ -111,7 +114,7 @@ async function findSpeech(tape: Tape): Promise<Span[]> {
     state = out.stateN as typeof state;
     if (f % 2000 === 1999) post({ type: 'scan', done: f / frames });
   }
-  await vad.release();
+  post({ type: 'scan', done: 1 });
   return spansFrom(odds, FRAME / RATE, tape.seconds);
 }
 
@@ -122,10 +125,11 @@ async function findSpeech(tape: Tape): Promise<Span[]> {
 type Listener = any;
 let loaded: { id: ModelId; listener: Promise<Listener> } | null = null;
 
-function loadModel(id: ModelId): Promise<Listener> {
+function loadModel({ model: id, gpu }: RunRequest): Promise<Listener> {
   if (loaded?.id === id) return loaded.listener;
   const previous = loaded?.listener;
-  const { repo, revision, bytes } = MODELS[id];
+  const { repo, revision, gpuBytes } = MODELS[id];
+  const bytes = !gpu ? MODELS[id].bytes : gpu.half ? gpuBytes.half : gpuBytes.full;
   const files = new Map<string, number>();
   let told = 0;
   const listener = (async () => {
@@ -133,8 +137,8 @@ function loadModel(id: ModelId): Promise<Listener> {
     // Part of the library asks for "main" even when given a revision, so pin it in the address itself.
     env.remotePathTemplate = `{model}/resolve/${revision}/`;
     return pipeline('automatic-speech-recognition', repo, {
-      device: 'wasm',
-      dtype: 'q8',
+      device: gpu ? 'webgpu' : 'wasm',
+      dtype: gpu ? { encoder_model: gpu.half ? 'fp16' : 'fp32', decoder_model_merged: 'q4' } : 'q8',
       progress_callback: (p: { status: string; file?: string; loaded?: number }) => {
         if (p.status !== 'progress' || !p.file || !p.loaded) return;
         files.set(p.file, p.loaded);
@@ -204,7 +208,9 @@ async function write(l: Listener, tape: Tape, pack: Span[], language: string, to
 }
 
 async function run(job: RunRequest) {
-  const model = loadModel(job.model);
+  // The engine can't start twice at once, so the small model goes first.
+  await loadSpeechFinder();
+  const model = loadModel(job);
   model.catch(() => {});
   const tape = await readSound(job.file);
   const peaks = tape.peaks();
@@ -237,12 +243,17 @@ async function run(job: RunRequest) {
   let heard = 0;
   for (const pack of packs) {
     const words = await write(listener, tape, pack, language, job.toEnglish);
-    heard += pack.reduce((a, s) => a + s.to - s.from, 0);
+    // Some graphics drivers return nonsense instead of failing. Speech always holds a few words.
+    const length = pack.reduce((a, s) => a + s.to - s.from, 0);
+    if (job.gpu && !job.listenAnyway && length > 6 && words.length < length / 6) throw new Fail('crashed', 'The graphics chip gave no usable words');
+    heard += length;
     post({ type: 'words', words, done: heard / speech });
   }
   post({ type: 'done', speech });
 }
 
+// The engine loads before this line runs, so say when it is safe to send work.
+post({ type: 'hello' });
 self.onmessage = (e: MessageEvent<ToWorker>) => {
   const m = e.data;
   if (m.type === 'pcm') return pcmReply?.(m);
