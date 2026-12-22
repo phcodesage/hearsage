@@ -95,6 +95,20 @@
 .limits h3 { font: 400 1.35rem/1.25 var(--display); }
 .limits li + li { margin-top: 10px; }
 
+.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 104px 0; }
+.plans h2, .plan-note { grid-column: 1 / -1; }
+.plans h2 { margin-bottom: 36px; }
+.plan { display: grid; grid-template-rows: auto auto 1fr auto; justify-items: start; gap: 14px; padding: 32px 34px 34px; background: var(--mist); }
+.plan h3 { font: 400 1.35rem/1.25 var(--display); }
+.plan .cost b { margin-right: 0.12em; font: 400 2.6rem/1.1 var(--display); }
+.plan li { max-width: 30em; }
+.plan li + li { margin-top: 8px; }
+.plan .btn { margin-top: 10px; }
+.plan.fast { background: var(--ink); color: var(--white); }
+.plan.fast .cost b { color: var(--sun); }
+.plan .btn:disabled { border-color: var(--sun); background: none; color: var(--sun); }
+.plan-note { max-width: 44em; margin-top: 24px; }
+
 .open { display: grid; gap: 44px; padding-block: 104px 88px; }
 .open p { max-width: 40em; }
 .open div > p:nth-child(2) { margin-top: 16px; font-size: 1.12rem; }
@@ -126,6 +140,8 @@ footer .link { text-align: left; }
   .shot { margin-top: 52px !important; }
   .shot img { width: min(100%, 390px); margin-inline: auto; }
   .open { padding-block: 72px 64px; }
+  .plans { grid-template-columns: minmax(0, 1fr); padding-top: 72px; }
+  .plan { padding: 26px 22px 28px; }
 }
 @media (max-width: 640px) {
   .top nav { gap: 14px; }
