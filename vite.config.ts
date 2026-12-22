@@ -24,7 +24,7 @@ const site = (process.env.SITE_URL ?? process.env.CF_PAGES_URL ?? 'https://hears
 
 // The Fast pass stays out of every build that doesn't ask for it, so the live site can't show it early.
 // The fast-pass branch asks, which gives it a test copy of its own on Cloudflare Pages.
-const fast = (process.env.VITE_FAST_PASS ??= process.env.CF_PAGES_BRANCH === 'fast-pass' ? 'on' : 'off') === 'on';
+const fast = (process.env.VITE_FAST_PASS ??= process.env.CF_PAGES_BRANCH === 'bench' ? 'on' : 'off') === 'on';
 const cut = (html: string, name: string) => html.replace(new RegExp(`<!--${name}-->[\\s\\S]*?<!--/${name}-->\\n?`, 'g'), '');
 const only = (html: string) => cut(html, fast ? 'free-only' : 'fast').replace(/<!--\/?(fast|free-only)-->/g, '');
 
