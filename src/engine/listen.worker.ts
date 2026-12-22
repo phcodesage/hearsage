@@ -112,6 +112,7 @@ async function findSpeech(tape: Tape): Promise<Span[]> {
     if (f % 2000 === 1999) post({ type: 'scan', done: f / frames });
   }
   await vad.release();
+  post({ type: 'scan', done: 1 });
   return spansFrom(odds, FRAME / RATE, tape.seconds);
 }
 

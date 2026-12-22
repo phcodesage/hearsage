@@ -51,6 +51,14 @@ export function Studio({ file, instant, onLeave, onFile }: {
   const stop = useRef<() => void>(() => {});
   const url = useMemo(() => URL.createObjectURL(file), [file]);
   const line = SHAPES[shape].line;
+  const shaped = useRef({ id: shape, chosen: false });
+  shaped.current.id = shape;
+  const seen = (k: 'video' | 'audio' | 'broken') => {
+    setKind(k);
+    // Upright video is nearly always a reel, where short captions read best.
+    const v = media.current;
+    if (k === 'video' && v && v.videoHeight > v.videoWidth && !shaped.current.chosen && !words.current.length) setShape('short');
+  };
   const length = duration || media.current?.duration || 0;
 
   useEffect(() => () => URL.revokeObjectURL(url), [url]);
@@ -86,7 +94,7 @@ export function Studio({ file, instant, onLeave, onFile }: {
         case 'model':
           return setProgress((p) => ({ ...p, loaded: m.loaded, total: m.total, ready: m.ready, step: p.step === 'fetch' && m.ready ? 'write' : p.step }));
         case 'scan':
-          return setProgress((p) => (p.ready ? { ...p, step: 'scan', done: m.done } : p));
+          return setProgress((p) => (p.ready ? { ...p, step: m.done < 1 ? 'scan' : 'write', done: m.done < 1 ? m.done : 0 } : p));
         case 'language':
           return setLanguage(m.code);
         case 'partial':
@@ -95,7 +103,7 @@ export function Studio({ file, instant, onLeave, onFile }: {
         case 'words':
           words.current.push(...m.words);
           setPartial('');
-          history.reset(groupWords(words.current, SHAPES[shape], total));
+          history.reset(groupWords(words.current, SHAPES[shaped.current.id], total));
           return setProgress((p) => ({ ...p, step: 'write', done: m.done }));
         case 'done':
           return setPhase(words.current.length ? 'editing' : 'silent');
@@ -127,6 +135,7 @@ export function Studio({ file, instant, onLeave, onFile }: {
     history.reset(saved.cues);
     words.current = saved.cues.flatMap((c) => c.words);
     setLanguage(saved.language);
+    shaped.current.chosen = true;
     if (saved.shape in SHAPES) setShape(saved.shape as ShapeId);
     setLook(LOOKS.find((l) => l.id === saved.look) ?? LOOKS[0]);
     setPhase('editing');
@@ -223,6 +232,7 @@ export function Studio({ file, instant, onLeave, onFile }: {
   }, [say]);
 
   const reshape = (next: ShapeId) => {
+    shaped.current.chosen = true;
     setShape(next);
     const all = cues.flatMap((c) => c.words);
     if (!all.length) return;
@@ -320,7 +330,7 @@ export function Studio({ file, instant, onLeave, onFile }: {
         <main className="desk">
           <section className="left" aria-label="Player">
             <Stage url={url} kind={kind === 'video' ? 'video' : 'audio'} media={media} cues={cues} look={look} line={line} peaks={peaks}
-              duration={length} playing={playing} onKind={setKind} />
+              duration={length} playing={playing} onKind={seen} />
             {kind === 'broken' && <p className="fine pad">This browser can’t play this file, but the captions and downloads still work.</p>}
             {phase === 'editing' && (
               <div className="styling">
